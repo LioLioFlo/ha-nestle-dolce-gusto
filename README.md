@@ -2,7 +2,7 @@
 
 Community integration to follow a Nescafé Dolce Gusto **NEO** coffee machine in Home Assistant over local Bluetooth. No account and no cloud.
 
-> **Early test version (0.2.5).** Pairing and a first reading work in Home Assistant on one NEO Latte. Three commands were tried once: read capsule, identify capsule and start drink. Use it at your own risk.
+> **Early test version (0.2.4).** Pairing and a first reading work in Home Assistant on one NEO Latte. Three commands were tried once: read capsule, identify capsule and start drink. Use it at your own risk.
 
 > **Community project, not an official product.** Nestlé, Nescafé, Dolce Gusto and NEO are registered trademarks that belong to their respective owners. They are used here only to say which machines this integration works with. This project is not affiliated with, sponsored by or endorsed by Nestlé. The Nescafé Dolce Gusto logo belongs to its owner, is used for identification only, and is not covered by the MIT license of this repository.
 
