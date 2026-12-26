@@ -1,6 +1,8 @@
-# NEO Bluetooth protocol
+# NEO Latte Bluetooth protocol
 
 Interoperability notes, written from observing a NEO Latte and studying the official Android app. Values are little-endian. UUIDs are `28faXXXX-a1e2-4dd9-8f1e-68b50f63cdef`; the advertised service is `0100`.
+
+This is the NEO Latte (N2) only. In the official app, the NEO Caffè (N1) has a separate protocol under `a062XXXX-f0f3-4cc9-bfc6-199b7e4bee2f`, not documented here.
 
 **Checked on a machine**: pairing, reconnecting, serial number, state and counters. **From the app only**: error and alert codes, progress, extraction log, actions.
 

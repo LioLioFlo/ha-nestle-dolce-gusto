@@ -1,12 +1,27 @@
 # Nestlé Dolce Gusto for Home Assistant
 
-Community integration to follow a Nescafé Dolce Gusto **NEO** coffee machine in Home Assistant over local Bluetooth. No account and no cloud.
+Community integration to follow a Nescafé Dolce Gusto **NEO Latte** coffee machine in Home Assistant over local Bluetooth. No account and no cloud.
 
 > **Early test version (0.2.4).** Pairing and a first reading work in Home Assistant on one NEO Latte. Three commands were tried once: read capsule, identify capsule and start drink. Use it at your own risk.
 
 > **Community project, not an official product.** Nestlé, Nescafé, Dolce Gusto and NEO are registered trademarks that belong to their respective owners. They are used here only to say which machines this integration works with. This project is not affiliated with, sponsored by or endorsed by Nestlé. The Nescafé Dolce Gusto logo belongs to its owner, is used for identification only, and is not covered by the MIT license of this repository.
 
 *[Résumé en français plus bas.](#en-français)*
+
+## Which machine?
+
+There are two NEO machines. **Only the NEO Latte works for now.**
+
+| | NEO Latte | NEO Caffè |
+| --- | --- | --- |
+| Drinks | Black coffee and milk drinks (coffee pod and milk pouch) | Black coffee only |
+| Water tank | 1.3 L | 1 L, smaller machine |
+| Launched in France | 2023 | 2025 |
+| Internal name | N2 | N1 |
+| Bluetooth service | `28fa0100-...` | `a0620100-...` |
+| This integration | Tested on one machine | **Not supported yet**, not discovered |
+
+Both have Wi-Fi and Bluetooth, but the official app talks to them with two different protocols. NEO Caffè owners are welcome to help, see [CONTRIBUTING.md](CONTRIBUTING.md). Older Dolce Gusto machines, such as the Genio S, are not supported either.
 
 ## What you get
 
@@ -63,7 +78,7 @@ To remove it, delete the integration entry, remove it from HACS (or delete the f
 - **No cloud features.** Dolce Gusto's servers reject direct requests from programs (HTTP 403) through an anti-bot protection. This project does not try to get around it. An official access offered by Nestlé would be welcome.
 - **The capsule list does not update itself**, for the same reason. It ships with the integration and is updated with new versions. Unknown codes are shown as `Unknown capsule (code X)`; please report them.
 - **The capsule sensor is experimental.** The link between the code in the machine's log and the capsule has not been confirmed on a real drink yet.
-- Tested on a single NEO Latte. Other machines are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+- Tested on a single NEO Latte. The NEO Caffè and other machines are not supported yet, see [Which machine?](#which-machine).
 
 ## Troubleshooting
 
@@ -75,9 +90,11 @@ Protocol notes are in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## En français
 
-Cette intégration lit une machine Dolce Gusto NEO dans Home Assistant, en Bluetooth local, sans compte ni cloud : état, alertes, erreurs et compteurs. Les commandes (boisson, arrêt, rinçage, détartrage...) existent, mais **tous les boutons sont désactivés par défaut, par sécurité** : certains font couler un liquide très chaud. Seules trois commandes ont été essayées, une fois chacune, sur une vraie machine : lire la capsule, l'identifier et lancer la boisson. Voir la [liste des commandes](docs/COMMANDS.md).
+Cette intégration suit une machine Dolce Gusto **NEO Latte** dans Home Assistant, en Bluetooth local, sans compte ni cloud : état, alertes, erreurs et compteurs. Les commandes (boisson, arrêt, rinçage, détartrage...) existent, mais **tous les boutons sont désactivés par défaut, par sécurité** : certains font couler un liquide très chaud. Seules trois commandes ont été essayées, une fois chacune, sur une vraie machine : lire la capsule, l'identifier et lancer la boisson. Voir la [liste des commandes](docs/COMMANDS.md).
 
 **Projet communautaire, non officiel.** Nestlé, Nescafé, Dolce Gusto et NEO sont des marques déposées qui appartiennent à leurs propriétaires respectifs. Ce projet n'est ni affilié à Nestlé, ni approuvé par Nestlé. Le logo Nescafé Dolce Gusto appartient à son propriétaire, sert uniquement à identifier la marque et n'est pas couvert par la licence MIT du projet.
+
+La **NEO Caffè** (cafés noirs uniquement) n'est pas encore prise en charge : elle utilise un autre protocole Bluetooth.
 
 Il faut un proxy Bluetooth ESPHome près de la machine. Après l'installation, fermez l'app Dolce Gusto, réveillez la machine, puis ajoutez-la dans *Paramètres > Appareils et services*.
 

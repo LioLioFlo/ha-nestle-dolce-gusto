@@ -4,7 +4,7 @@ from homeassistant.helpers.device_registry import CONNECTION_BLUETOOTH, DeviceIn
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, MANUFACTURER, MODEL
+from .const import DOMAIN, MANUFACTURER, MODEL, MODEL_ID
 from .coordinator import NeoCoordinator
 
 
@@ -25,6 +25,7 @@ class NeoEntity(CoordinatorEntity[NeoCoordinator]):
             connections={(CONNECTION_BLUETOOTH, coordinator.address)},
             manufacturer=MANUFACTURER,
             model=MODEL,
+            model_id=MODEL_ID,
             name="Dolce Gusto NEO",
             serial_number=coordinator.serial,
         )
