@@ -11,9 +11,9 @@ Interoperability notes, written from observing a NEO Latte and studying the offi
 | `0201` | State, u16 |
 | `0202` | Error, u16 |
 | `0203` | Active alerts, u16 bit field |
-| `0204` | Brewing progress, u16, unit unknown |
+| `0204` | Brewing progress, u16: 0 at the start, 1000 at the end |
 | `0301` | Action request: action id (1 byte), then its parameters |
-| `0302` | Action response, text: starts with `OK`, or `PAR` for a bad parameter. Action 12 returns two 4-digit hexadecimal codes, pod then pouch |
+| `0302` | Action response, text: starts with `OK`, or `PAR` for a bad parameter. Action 12 returns two 4-digit hexadecimal codes, pod then pouch, `FFFF` when absent or not read yet |
 | `0303` | LED colour, LED mode, connectivity LED, active standby (1 byte each) |
 | `0305` | 14 lifetime counters, u16 each |
 | `0306` | Extraction log entry; recipe id at offset 71, u16 |

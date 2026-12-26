@@ -2,7 +2,7 @@
 
 Community integration to follow a Nescafé Dolce Gusto **NEO** coffee machine in Home Assistant over local Bluetooth. No account and no cloud.
 
-> **Early test version (0.2.3).** Pairing and a first reading work in Home Assistant on one NEO Latte. No command has been tested on a real machine. Use it at your own risk.
+> **Early test version (0.2.4).** Pairing and a first reading work in Home Assistant on one NEO Latte. Three commands were tried once: read capsule, identify capsule and start drink. Use it at your own risk.
 
 > **Community project, not an official product.** Nestlé, Nescafé, Dolce Gusto and NEO are registered trademarks that belong to their respective owners. They are used here only to say which machines this integration works with. This project is not affiliated with, sponsored by or endorsed by Nestlé. The Nescafé Dolce Gusto logo belongs to its owner, is used for identification only, and is not covered by the MIT license of this repository.
 
@@ -28,7 +28,7 @@ The machine only talks while it is awake. Home Assistant reads it about every 15
 
 Start drink, stop, rinsing, descaling, needle cleaning, capsule reading and active standby exist, but **every one is disabled by default**. Some pour very hot liquid, and Home Assistant cannot see whether a cup is in place. Never put them in an automation that can run while nobody is there.
 
-The [command list](docs/COMMANDS.md) shows each command, whether it has a button and whether it was tested. None was so far. The [test plan](docs/TEST_PLAN.md) comes next.
+The [command list](docs/COMMANDS.md) shows each command, whether it has a button and whether it was tested. See also the [test plan](docs/TEST_PLAN.md).
 
 ## Requirements
 
@@ -75,7 +75,7 @@ Protocol notes are in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## En français
 
-Cette intégration lit une machine Dolce Gusto NEO dans Home Assistant, en Bluetooth local, sans compte ni cloud : état, alertes, erreurs et compteurs. Les commandes (boisson, arrêt, rinçage, détartrage...) existent, mais **tous les boutons sont désactivés par défaut, par sécurité** : certains font couler un liquide très chaud. Aucune commande n'a encore été testée sur une vraie machine, voir la [liste des commandes](docs/COMMANDS.md).
+Cette intégration lit une machine Dolce Gusto NEO dans Home Assistant, en Bluetooth local, sans compte ni cloud : état, alertes, erreurs et compteurs. Les commandes (boisson, arrêt, rinçage, détartrage...) existent, mais **tous les boutons sont désactivés par défaut, par sécurité** : certains font couler un liquide très chaud. Seules trois commandes ont été essayées, une fois chacune, sur une vraie machine : lire la capsule, l'identifier et lancer la boisson. Voir la [liste des commandes](docs/COMMANDS.md).
 
 **Projet communautaire, non officiel.** Nestlé, Nescafé, Dolce Gusto et NEO sont des marques déposées qui appartiennent à leurs propriétaires respectifs. Ce projet n'est ni affilié à Nestlé, ni approuvé par Nestlé. Le logo Nescafé Dolce Gusto appartient à son propriétaire, sert uniquement à identifier la marque et n'est pas couvert par la licence MIT du projet.
 

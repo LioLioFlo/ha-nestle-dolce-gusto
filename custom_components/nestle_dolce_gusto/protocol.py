@@ -27,6 +27,7 @@ CHAR_COUNTERS: Final = _uuid("0305")
 CHAR_EXTRACTION_LOG: Final = _uuid("0306")
 
 PAIRING_ENABLED: Final = 2
+NO_CAPSULE_CODES: Final = (0, 0xFFFF)
 
 
 class Action(IntEnum):
@@ -203,6 +204,8 @@ def is_accepted(response: bytes) -> bool:
 def parse_identified_capsules(response: bytes) -> tuple[int | None, int | None]:
     """Decode the inserted pod and pouch codes (two 4-digit hexadecimal texts)."""
     try:
-        return int(response[0:4], 16) or None, int(response[4:8], 16) or None
+        codes = int(response[0:4], 16), int(response[4:8], 16)
     except ValueError:
         return None, None
+    pod, pouch = (None if code in NO_CAPSULE_CODES else code for code in codes)
+    return pod, pouch

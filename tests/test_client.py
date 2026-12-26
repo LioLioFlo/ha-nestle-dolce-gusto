@@ -103,4 +103,5 @@ async def test_refused_action() -> None:
 def test_identified_capsules() -> None:
     assert p.parse_identified_capsules(b"006D0001") == (109, 1)
     assert p.parse_identified_capsules(b"006D0000") == (109, None)
+    assert p.parse_identified_capsules(b"006EFFFF") == (110, None)
     assert p.parse_identified_capsules(b"KO") == (None, None)
