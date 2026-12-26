@@ -1,12 +1,15 @@
 """Coordinator for the Dolce Gusto NEO.
 
-The machine only advertises while it is awake. Each advertisement may trigger
-a reading, at most once per MIN_INTERVAL so the official app can still connect.
+The machine only advertises while it is awake. Home Assistant reports the first
+advertisement, then stays silent as long as the content does not change, so a
+timer checks when the machine was last heard and reads it while it is awake.
+Between two readings the machine is free for the official app.
 """
 
 import asyncio
 import logging
 import time
+from datetime import datetime, timedelta
 
 from homeassistant.components import bluetooth
 from homeassistant.components.bluetooth import (
@@ -19,6 +22,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import (
@@ -33,7 +37,9 @@ from .protocol import Action, NeoData, parse_identified_capsules
 
 _LOGGER = logging.getLogger(__name__)
 
-MIN_INTERVAL = 60.0
+POLL_INTERVAL = timedelta(seconds=15)
+MIN_INTERVAL = 10.0
+ASLEEP_AFTER = 60.0
 
 type NeoConfigEntry = ConfigEntry[NeoCoordinator]
 
@@ -112,15 +118,32 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
             )
         )
         entry.async_on_unload(
-            bluetooth.async_track_unavailable(
-                self.hass, self._async_gone, self.address, connectable=True
-            )
+            async_track_time_interval(self.hass, self._async_poll, POLL_INTERVAL)
         )
+
+    @callback
+    def _async_poll(self, now: datetime) -> None:
+        """Read the machine while it is heard, else consider it asleep."""
+        if self._lock.locked():
+            return
+        info = bluetooth.async_last_service_info(
+            self.hass, self.address, connectable=True
+        )
+        if info is not None and time.monotonic() - info.time < ASLEEP_AFTER:
+            self._async_awake()
+        elif self.awake:
+            self.awake = False
+            self.identified = None
+            self.async_update_listeners()
 
     @callback
     def _async_seen(
         self, info: BluetoothServiceInfoBleak, change: BluetoothChange
     ) -> None:
+        self._async_awake()
+
+    @callback
+    def _async_awake(self) -> None:
         if not self.awake:
             self.awake = True
             self.async_update_listeners()
@@ -130,9 +153,3 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
             self.config_entry.async_create_background_task(
                 self.hass, self.async_refresh(), name=f"{DOMAIN} refresh"
             )
-
-    @callback
-    def _async_gone(self, info: BluetoothServiceInfoBleak) -> None:
-        self.awake = False
-        self.identified = None
-        self.async_update_listeners()

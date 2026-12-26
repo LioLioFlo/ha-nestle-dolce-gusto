@@ -1,6 +1,7 @@
 """Config flow and entity tests."""
 
 import time
+from datetime import timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -13,7 +14,11 @@ from homeassistant.config_entries import SOURCE_BLUETOOTH, SOURCE_USER, ConfigEn
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
 from custom_components.nestle_dolce_gusto.client import (
     NeoError,
@@ -121,9 +126,27 @@ async def test_sleep_wake_and_keep_values(hass) -> None:
     capsule = hass.states.get("sensor.dolce_gusto_neo_capsule_experimental")
     assert capsule.state == "Unknown capsule (code 9999)"
 
-    coordinator._async_gone(INFO)
+    # Home Assistant does not report identical advertisements: the timer must
+    # keep reading while the machine is heard, and notice when it goes to sleep.
+    last_heard = f"{COORDINATOR}.bluetooth.async_last_service_info"
+    later = AsyncMock(return_value=NeoData(state="ready", counters={"pod_drinks": 8}))
+    coordinator._last_attempt = None
+    with (
+        patch(f"{COORDINATOR}.bluetooth.async_ble_device_from_address"),
+        patch(f"{COORDINATOR}.async_read", later),
+        patch(last_heard, return_value=MagicMock(time=time.monotonic())),
+    ):
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=16))
+        await hass.async_block_till_done(wait_background_tasks=True)
+    later.assert_awaited_once()
+    assert hass.states.get(state).state == "ready"
+    assert hass.states.get(drinks).state == "8"
+
+    with patch(last_heard, return_value=MagicMock(time=time.monotonic() - 61)):
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=32))
+        await hass.async_block_till_done()
     assert hass.states.get(state).state == "asleep"
-    assert hass.states.get(drinks).state == "7"
+    assert hass.states.get(drinks).state == "8"
     assert hass.states.get("binary_sensor.dolce_gusto_neo_running").state == "off"
 
     assert await hass.config_entries.async_unload(entry.entry_id)
