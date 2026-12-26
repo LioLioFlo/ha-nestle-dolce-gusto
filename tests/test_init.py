@@ -218,3 +218,49 @@ async def test_identified_capsule_is_forgotten_once_removed(hass) -> None:
     ):
         await coordinator.async_refresh()
     assert coordinator.identified is None
+
+
+async def test_idle_machine_is_left_alone_to_fall_asleep(hass) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ADDRESS, data={"address": ADDRESS})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+    read = AsyncMock(return_value=NeoData(state="waiting_for_capsule"))
+
+    async def poll(last_reading: float) -> int:
+        """Number of readings after one tick, the last being that old."""
+        read.reset_mock()
+        coordinator._last_attempt = time.monotonic() - last_reading
+        heard = MagicMock(time=time.monotonic())
+        with (
+            patch(f"{COORDINATOR}.bluetooth.async_ble_device_from_address"),
+            patch(f"{COORDINATOR}.async_read", read),
+            patch(
+                f"{COORDINATOR}.bluetooth.async_last_service_info", return_value=heard
+            ),
+        ):
+            coordinator._async_poll(dt_util.utcnow())
+            await hass.async_block_till_done(wait_background_tasks=True)
+        return read.await_count
+
+    assert await poll(15) == 1  # just woken up
+    assert await poll(15) == 1  # still within the active period
+    coordinator._active_until = 0.0
+    assert await poll(15) == 0
+    assert await poll(600) == 0
+    assert await poll(901) == 1  # nothing changed: back to silence
+    assert await poll(15) == 0
+    read.return_value = NeoData(state="brewing")
+    assert await poll(901) == 1  # something changed: follow it closely
+    assert await poll(15) == 1
+
+
+async def test_replayed_advertisement_does_not_wake_the_machine(hass) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ADDRESS, data={"address": ADDRESS})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+    coordinator._async_seen(
+        MagicMock(time=time.monotonic() - 300), BluetoothChange.ADVERTISEMENT
+    )
+    assert not coordinator.awake

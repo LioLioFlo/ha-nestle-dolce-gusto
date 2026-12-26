@@ -2,8 +2,11 @@
 
 The machine only advertises while it is awake. Home Assistant reports the first
 advertisement, then stays silent as long as the content does not change, so a
-timer checks when the machine was last heard and reads it while it is awake.
-Between two readings the machine is free for the official app.
+timer checks when the machine was last heard.
+
+Every connection restarts the machine's sleep timer. Readings are therefore
+frequent only after it wakes up or while something changes, then they stop long
+enough for it to fall asleep.
 """
 
 import asyncio
@@ -33,13 +36,15 @@ from .client import (
     async_send,
 )
 from .const import CONF_SERIAL, DOMAIN
-from .protocol import Action, NeoData, parse_identified_capsules
+from .protocol import BUSY_STATES, Action, NeoData, parse_identified_capsules
 
 _LOGGER = logging.getLogger(__name__)
 
 POLL_INTERVAL = timedelta(seconds=15)
 MIN_INTERVAL = 10.0
 ASLEEP_AFTER = 60.0
+ACTIVE_FOR = 120.0
+IDLE_INTERVAL = 900.0
 
 type NeoConfigEntry = ConfigEntry[NeoCoordinator]
 
@@ -57,6 +62,7 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
         self.awake = False
         self.identified: tuple[int | None, int | None] | None = None
         self._last_attempt: float | None = None
+        self._active_until = 0.0
         self._lock = asyncio.Lock()
 
     async def _async_update_data(self) -> NeoData:
@@ -73,6 +79,8 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
             raise UpdateFailed(f"Could not read the machine: {err}") from err
         if data.state == "no_capsule":
             self.identified = None
+        if data != self.data or data.state in BUSY_STATES:
+            self._active_until = time.monotonic() + ACTIVE_FOR
         return data
 
     async def async_send(self, action: Action, parameters: bytes = b"") -> None:
@@ -130,7 +138,7 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
             self.hass, self.address, connectable=True
         )
         if info is not None and time.monotonic() - info.time < ASLEEP_AFTER:
-            self._async_awake()
+            self._async_heard()
         elif self.awake:
             self.awake = False
             self.identified = None
@@ -140,15 +148,19 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
     def _async_seen(
         self, info: BluetoothServiceInfoBleak, change: BluetoothChange
     ) -> None:
-        self._async_awake()
+        # Home Assistant replays old advertisements after a restart.
+        if time.monotonic() - info.time < ASLEEP_AFTER:
+            self._async_heard()
 
     @callback
-    def _async_awake(self) -> None:
+    def _async_heard(self) -> None:
+        now = time.monotonic()
         if not self.awake:
             self.awake = True
+            self._active_until = now + ACTIVE_FOR
             self.async_update_listeners()
-        now = time.monotonic()
-        if self._last_attempt is None or now - self._last_attempt >= MIN_INTERVAL:
+        interval = MIN_INTERVAL if now < self._active_until else IDLE_INTERVAL
+        if self._last_attempt is None or now - self._last_attempt >= interval:
             self._last_attempt = now
             self.config_entry.async_create_background_task(
                 self.hass, self.async_refresh(), name=f"{DOMAIN} refresh"

@@ -13,6 +13,7 @@ First tests on a real NEO Latte. Stop at the first unexpected behaviour. Someone
 - [ ] Every button and the switch are disabled.
 - [ ] State and counters match the machine and the official app.
 - [ ] Remove the water tank: the alert appears, then clears.
+- [ ] Left alone, the machine falls asleep by itself (it did not with 0.2.1).
 - [ ] Let it sleep: the state becomes "asleep" and the counters stay.
 - [ ] Wake it: it reconnects without pairing again.
 - [ ] Restart the Bluetooth proxy: it still reconnects.
