@@ -2,7 +2,7 @@
 
 Community integration to follow a Nescafé Dolce Gusto **NEO** coffee machine in Home Assistant over local Bluetooth. No account and no cloud.
 
-> **Early test version (0.2.2).** Pairing and a first reading work in Home Assistant on one NEO Latte. No command has been tested on a real machine. Use it at your own risk.
+> **Early test version (0.2.3).** Pairing and a first reading work in Home Assistant on one NEO Latte. No command has been tested on a real machine. Use it at your own risk.
 
 > **Community project, not an official product.** Nestlé, Nescafé, Dolce Gusto and NEO are registered trademarks that belong to their respective owners. They are used here only to say which machines this integration works with. This project is not affiliated with, sponsored by or endorsed by Nestlé. The Nescafé Dolce Gusto logo belongs to its owner, is used for identification only, and is not covered by the MIT license of this repository.
 
@@ -22,7 +22,7 @@ Community integration to follow a Nescafé Dolce Gusto **NEO** coffee machine in
 
 Several machines can be added; each one gets its own device.
 
-The machine only talks while it is awake. Home Assistant reads it about every 15 seconds after it wakes up and while something changes. After two minutes without any change, it leaves the machine alone for 15 minutes, because each connection keeps it from falling asleep. A short event, or a drink made during that pause, can therefore show up late. Counters keep their last value while the machine sleeps, and are empty after a Home Assistant restart until the next wake-up.
+The machine only talks while it is awake. Home Assistant reads it about every 15 seconds after it wakes up and while something changes. After one minute without any change, it leaves the machine alone for almost 6 minutes, because each connection restarts its sleep timer (measured at about 5 minutes on a NEO Latte). A short event, or a drink made during that pause, can therefore show up late. Counters keep their last value while the machine sleeps, and are empty after a Home Assistant restart until the next wake-up.
 
 ## Controls are hidden for safety
 

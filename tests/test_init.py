@@ -41,7 +41,7 @@ INFO = BluetoothServiceInfoBleak(
     device=MagicMock(address=ADDRESS),
     advertisement=AdvertisementData("n2_TEST", {}, {}, [SERVICE_UUID], None, -60, ()),
     connectable=True,
-    time=time.monotonic(),
+    time=time.monotonic() + 3600,
     tx_power=None,
 )
 DATA = NeoData(
@@ -247,12 +247,13 @@ async def test_idle_machine_is_left_alone_to_fall_asleep(hass) -> None:
     assert await poll(15) == 1  # still within the active period
     coordinator._active_until = 0.0
     assert await poll(15) == 0
-    assert await poll(600) == 0
-    assert await poll(901) == 1  # nothing changed: back to silence
-    assert await poll(15) == 0
+    assert await poll(330) == 0  # longer than the 5 minute sleep timer
+    assert await poll(346) == 1  # still awake and unchanged: wait twice as long
+    assert await poll(346) == 0
     read.return_value = NeoData(state="brewing")
-    assert await poll(901) == 1  # something changed: follow it closely
+    assert await poll(691) == 1  # something changed: follow it closely
     assert await poll(15) == 1
+    assert coordinator._idle_interval == 345
 
 
 async def test_replayed_advertisement_does_not_wake_the_machine(hass) -> None:

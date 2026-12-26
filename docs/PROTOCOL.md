@@ -35,3 +35,7 @@ It read as all zeros in the only test so far. Moving to the next entry requires 
 ## Actions
 
 See [COMMANDS.md](COMMANDS.md).
+
+## Sleep
+
+Measured once on a NEO Latte: the machine stopped advertising about 5 minutes after the last connection. Connecting every 15 seconds kept it awake for at least 90 minutes.
