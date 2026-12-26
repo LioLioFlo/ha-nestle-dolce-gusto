@@ -1,0 +1,134 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Pick the machine to add.",
+        "data": {
+          "address": "Machine"
+        },
+        "data_description": {
+          "address": "Only machines that are awake and in Bluetooth range are listed."
+        }
+      },
+      "confirm": {
+        "description": "Close the Dolce Gusto app, press a button on the machine to wake it, then submit. Home Assistant will pair with {name}. No drink is started."
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect. Wake the machine, close the app and try again.",
+      "pairing_failed": "Pairing was refused. Check the Bluetooth proxy settings in the documentation, then try again."
+    },
+    "abort": {
+      "already_configured": "This machine is already set up.",
+      "already_in_progress": "This machine is already being set up.",
+      "no_devices_found": "No machine found. Wake it, make sure the Bluetooth proxy is close, then try again."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "State",
+        "state": {
+          "asleep": "Asleep",
+          "init": "Starting",
+          "power_on": "Powering on",
+          "active_standby": "Active standby",
+          "warning": "Warning",
+          "reading_capsule": "Reading capsule",
+          "no_capsule": "No capsule",
+          "hot_water": "Hot water",
+          "rinsing": "Rinsing",
+          "descaling": "Descaling",
+          "waiting_for_capsule": "Waiting for a capsule",
+          "brewing": "Brewing",
+          "shutdown": "Shutting down",
+          "error": "Error",
+          "preheating": "Preheating",
+          "invalid_capsule": "Invalid capsule",
+          "pouch_service": "Pouch service",
+          "remove_pouch": "Remove the pouch",
+          "ready": "Ready",
+          "cleaning": "Cleaning"
+        }
+      },
+      "error": {
+        "name": "Error",
+        "state": {
+          "no_error": "No error",
+          "pod_unit_position_unknown": "Pod unit position unknown",
+          "capsule_blocked": "Capsule blocked",
+          "pouch_unit_position_unknown": "Pouch unit position unknown",
+          "pump_overheating": "Pump overheating",
+          "pod_unit_blocked": "Pod unit blocked",
+          "temperature_sensor": "Temperature sensor fault",
+          "pod_reader": "Pod reader fault",
+          "system_failure": "System failure",
+          "heater": "Heater fault",
+          "pouch_reader": "Pouch reader fault",
+          "pouch_unit_blocked": "Pouch unit blocked",
+          "other": "Other error"
+        }
+      },
+      "progress": {
+        "name": "Progress"
+      },
+      "capsule": {
+        "name": "Capsule (experimental)"
+      },
+      "pod_drinks": {
+        "name": "Pod drinks"
+      },
+      "pouch_drinks": {
+        "name": "Pouch drinks"
+      },
+      "pod_and_pouch_drinks": {
+        "name": "Pod and pouch drinks"
+      },
+      "americanos": {
+        "name": "Americanos"
+      },
+      "custom_drinks": {
+        "name": "Custom drinks"
+      },
+      "rinses": {
+        "name": "Rinses"
+      },
+      "descalings": {
+        "name": "Descalings"
+      },
+      "invalid_capsules": {
+        "name": "Invalid capsules"
+      },
+      "aborted_brews": {
+        "name": "Aborted brews"
+      },
+      "no_water_events": {
+        "name": "No water events"
+      },
+      "pod_motor_errors": {
+        "name": "Pod motor errors"
+      },
+      "pouch_motor_errors": {
+        "name": "Pouch motor errors"
+      },
+      "heater_errors": {
+        "name": "Heater errors"
+      },
+      "hot_water_servings": {
+        "name": "Hot water servings"
+      }
+    },
+    "binary_sensor": {
+      "descaling_needed": {
+        "name": "Descaling needed"
+      },
+      "no_water": {
+        "name": "Water missing"
+      },
+      "active_standby": {
+        "name": "Active standby"
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+# NEO Bluetooth protocol
+
+Interoperability notes, written from observing a NEO Latte and studying the official Android app. Values are little-endian. UUIDs are `28faXXXX-a1e2-4dd9-8f1e-68b50f63cdef`; the advertised service is `0100`.
+
+**Checked on a machine**: pairing, reconnecting, serial number, state and counters. **From the app only**: error and alert codes, progress, extraction log.
+
+| Characteristic | Content |
+| --- | --- |
+| `0101` | Serial number, text |
+| `0103` | Pairing status: 0 not paired, 1 paired, 2 pairing enabled |
+| `0201` | State, u16 |
+| `0202` | Error, u16 |
+| `0203` | Active alerts, u16 bit field |
+| `0204` | Brewing progress, u16, unit unknown |
+| `0303` | LED colour, LED mode, connectivity LED, active standby (1 byte each) |
+| `0305` | 14 lifetime counters, u16 each |
+| `0306` | Extraction log entry; recipe id at offset 71, u16 |
+
+Names for each value are in [`protocol.py`](../custom_components/dolce_gusto_neo/protocol.py).
+
+## Pairing
+
+1. Connect and write `02` to `0103`.
+2. Read `0103` until it returns `02`.
+3. Start Bluetooth pairing. Without step 1 the machine refuses it.
+
+On later connections, encrypt the link with the stored key and do not write to `0103`. Before encryption, protected characteristics return "insufficient encryption" and `0103` reads `00`.
+
+## Extraction log
+
+It read as all zeros in the only test so far. Moving to the next entry requires a write, which might remove data the official app needs, so the integration never does it.

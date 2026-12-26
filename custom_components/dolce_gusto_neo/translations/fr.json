@@ -1,0 +1,134 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Choisissez la machine à ajouter.",
+        "data": {
+          "address": "Machine"
+        },
+        "data_description": {
+          "address": "Seules les machines réveillées et à portée Bluetooth apparaissent."
+        }
+      },
+      "confirm": {
+        "description": "Fermez l'app Dolce Gusto, appuyez sur un bouton de la machine pour la réveiller, puis validez. Home Assistant va s'appairer avec {name}. Aucune boisson n'est lancée."
+      }
+    },
+    "error": {
+      "cannot_connect": "Connexion impossible. Réveillez la machine, fermez l'app et réessayez.",
+      "pairing_failed": "Appairage refusé. Vérifiez les réglages du proxy Bluetooth dans la documentation, puis réessayez."
+    },
+    "abort": {
+      "already_configured": "Cette machine est déjà configurée.",
+      "already_in_progress": "Cette machine est déjà en cours de configuration.",
+      "no_devices_found": "Aucune machine trouvée. Réveillez-la, vérifiez que le proxy Bluetooth est proche, puis réessayez."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "État",
+        "state": {
+          "asleep": "En veille ou hors de portée",
+          "init": "Démarrage",
+          "power_on": "Allumage",
+          "active_standby": "Veille active",
+          "warning": "Avertissement",
+          "reading_capsule": "Lecture de la capsule",
+          "no_capsule": "Pas de capsule",
+          "hot_water": "Eau chaude",
+          "rinsing": "Rinçage",
+          "descaling": "Détartrage",
+          "waiting_for_capsule": "Attente de capsule",
+          "brewing": "Préparation",
+          "shutdown": "Extinction",
+          "error": "Erreur",
+          "preheating": "Préchauffage",
+          "invalid_capsule": "Capsule invalide",
+          "pouch_service": "Entretien côté lait",
+          "remove_pouch": "Retirer la capsule de lait",
+          "ready": "Prête",
+          "cleaning": "Nettoyage"
+        }
+      },
+      "error": {
+        "name": "Erreur",
+        "state": {
+          "no_error": "Aucune",
+          "pod_unit_position_unknown": "Position du bloc capsule inconnue",
+          "capsule_blocked": "Capsule bloquée",
+          "pouch_unit_position_unknown": "Position du bloc lait inconnue",
+          "pump_overheating": "Pompe en surchauffe",
+          "pod_unit_blocked": "Bloc capsule bloqué",
+          "temperature_sensor": "Sonde de température défectueuse",
+          "pod_reader": "Lecteur de capsule défectueux",
+          "system_failure": "Panne système",
+          "heater": "Chauffe défectueuse",
+          "pouch_reader": "Lecteur côté lait défectueux",
+          "pouch_unit_blocked": "Bloc lait bloqué",
+          "other": "Autre erreur"
+        }
+      },
+      "progress": {
+        "name": "Progression"
+      },
+      "capsule": {
+        "name": "Capsule (expérimental)"
+      },
+      "pod_drinks": {
+        "name": "Boissons capsule"
+      },
+      "pouch_drinks": {
+        "name": "Boissons lait"
+      },
+      "pod_and_pouch_drinks": {
+        "name": "Boissons capsule et lait"
+      },
+      "americanos": {
+        "name": "Americanos"
+      },
+      "custom_drinks": {
+        "name": "Boissons personnalisées"
+      },
+      "rinses": {
+        "name": "Rinçages"
+      },
+      "descalings": {
+        "name": "Détartrages"
+      },
+      "invalid_capsules": {
+        "name": "Capsules invalides"
+      },
+      "aborted_brews": {
+        "name": "Préparations interrompues"
+      },
+      "no_water_events": {
+        "name": "Manques d'eau"
+      },
+      "pod_motor_errors": {
+        "name": "Erreurs moteur capsule"
+      },
+      "pouch_motor_errors": {
+        "name": "Erreurs moteur lait"
+      },
+      "heater_errors": {
+        "name": "Erreurs de chauffe"
+      },
+      "hot_water_servings": {
+        "name": "Eaux chaudes"
+      }
+    },
+    "binary_sensor": {
+      "descaling_needed": {
+        "name": "Détartrage nécessaire"
+      },
+      "no_water": {
+        "name": "Manque d'eau"
+      },
+      "active_standby": {
+        "name": "Veille active"
+      }
+    }
+  }
+}
