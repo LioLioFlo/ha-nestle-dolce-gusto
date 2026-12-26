@@ -1,6 +1,6 @@
 """Decoder tests."""
 
-from custom_components.dolce_gusto_neo import protocol as p
+from custom_components.nestle_dolce_gusto import protocol as p
 
 
 def test_decoders() -> None:

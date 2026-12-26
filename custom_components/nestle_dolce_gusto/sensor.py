@@ -31,8 +31,8 @@ class NeoSensorDescription(SensorEntityDescription):
     value_fn: Callable[[NeoData], int | str | None]
 
 
-def _capsule_name(data: NeoData) -> str | None:
-    if (code := data.capsule_code) is None:
+def _capsule_name(code: int | None) -> str | None:
+    if code is None:
         return None
     return CAPSULES.get(code, f"Unknown capsule (code {code})")
 
@@ -45,7 +45,7 @@ STATE = NeoSensorDescription(
     value_fn=lambda data: data.state,
 )
 CAPSULE = NeoSensorDescription(
-    key="capsule", translation_key="capsule", value_fn=_capsule_name
+    key="capsule", translation_key="capsule", value_fn=lambda data: data.capsule_code
 )
 SENSORS = (
     NeoSensorDescription(
@@ -120,11 +120,23 @@ class NeoStateSensor(NeoSensor):
 
 
 class NeoCapsuleSensor(NeoSensor):
-    """Capsule found in the machine's extraction log."""
+    """Capsule identified on request, else the one in the extraction log."""
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any] | None:
-        """Expose the raw code so unknown capsules can be reported."""
-        if self.coordinator.data is None:
-            return None
-        return {"code": self.coordinator.data.capsule_code}
+    def _codes(self) -> tuple[int | None, int | None]:
+        if self.coordinator.identified is not None:
+            return self.coordinator.identified
+        data = self.coordinator.data
+        return (data.capsule_code if data else None), None
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the names of the pod and of the pouch, when known."""
+        names = [name for code in self._codes if (name := _capsule_name(code))]
+        return " + ".join(names) or None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Expose the raw codes so unknown capsules can be reported."""
+        pod, pouch = self._codes
+        return {"pod_code": pod, "pouch_code": pouch}

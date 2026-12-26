@@ -5,6 +5,7 @@ docs/PROTOCOL.md for what has been checked on a real machine.
 """
 
 from dataclasses import dataclass, field
+from enum import IntEnum
 from typing import Final
 
 
@@ -19,11 +20,34 @@ CHAR_STATE: Final = _uuid("0201")
 CHAR_ERROR: Final = _uuid("0202")
 CHAR_ALERT: Final = _uuid("0203")
 CHAR_PROGRESS: Final = _uuid("0204")
+CHAR_ACTION_REQUEST: Final = _uuid("0301")
+CHAR_ACTION_RESPONSE: Final = _uuid("0302")
 CHAR_HMI: Final = _uuid("0303")
 CHAR_COUNTERS: Final = _uuid("0305")
 CHAR_EXTRACTION_LOG: Final = _uuid("0306")
 
 PAIRING_ENABLED: Final = 2
+
+
+class Action(IntEnum):
+    """Actions this integration can ask for. See docs/COMMANDS.md."""
+
+    START_BREWING = 1
+    START_RINSING = 2
+    START_DESCALING = 3
+    STOP = 4
+    SET_ACTIVE_STANDBY = 8
+    IDENTIFY_CAPSULE = 12
+    READ_CAPSULE = 13
+    NEEDLE_SERVICE = 19
+
+
+# The official app only sends these actions in this state.
+REQUIRED_STATE: Final[dict[Action, str]] = {
+    Action.START_BREWING: "ready",
+    Action.START_RINSING: "no_capsule",
+    Action.START_DESCALING: "no_capsule",
+}
 
 STATES: Final[dict[int, str]] = {
     0: "init",
@@ -169,3 +193,16 @@ def parse_capsule_code(data: bytes) -> int | None:
     That this id is the capsule code is an assumption, not verified yet.
     """
     return _u16(data, 71) or None
+
+
+def is_accepted(response: bytes) -> bool:
+    """Whether the machine accepted an action."""
+    return response.startswith(b"OK")
+
+
+def parse_identified_capsules(response: bytes) -> tuple[int | None, int | None]:
+    """Decode the inserted pod and pouch codes (two 4-digit hexadecimal texts)."""
+    try:
+        return int(response[0:4], 16) or None, int(response[4:8], 16) or None
+    except ValueError:
+        return None, None

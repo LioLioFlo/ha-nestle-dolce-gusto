@@ -1,0 +1,32 @@
+# Commands
+
+**Every control is disabled by default, for safety.** Some of them pour very hot water or a drink, and Home Assistant cannot see whether a cup is in place. Enable only what you need, on the device page, under the disabled entities.
+
+**No command has been tested on a real machine yet.** They come from studying the official app. Each row will be updated after the [test plan](TEST_PLAN.md).
+
+| Control | Id | Sent only when the machine is | What can happen | Tested |
+| --- | --- | --- | --- | --- |
+| Start drink (button) | 1 | Ready | Pours a hot drink: cup needed | No |
+| Start rinsing (button) | 2 | Without capsule | Pours hot water: container needed | No |
+| Start descaling (button) | 3 | Without capsule | Long cycle with descaler: large container needed | No |
+| Stop (button) | 4 | Any state | Stops the current action; liquid may still drip | No |
+| Active standby (switch) | 8 | Any state | Changes a setting | No |
+| Identify capsule (button) | 12 | Any state | Asks for the codes of the inserted capsules | No |
+| Read capsule (button) | 13 | Any state | Starts the capsule reader | No |
+| Needle cleaning mode (button) | 19 | Any state | Moves parts for maintenance: keep hands away | No |
+
+"Ready" and "without capsule" are the same conditions as in the official app. The state is read just before sending. A command is sent once and never repeated, even if the confirmation is lost: look at the machine before pressing again.
+
+**Stop is not an emergency stop.** It goes through Bluetooth and may take several seconds. Use the machine's own button.
+
+## Known, but without any control
+
+| Function | Id | Why |
+| --- | --- | --- |
+| Change a recipe | 6 | Needs a signature made by Nestlé's servers |
+| Factory reset | not published | Erases the machine's settings |
+| Unit calibration | 14 | Factory or repair function |
+| Descaling thresholds | 5, 18 | Could hide a real need for descaling |
+| Read or reset stored recipes | 7, 10, 11, 15, 16, 17 | Effect not understood well enough |
+| Monitoring mode | 9 | Purpose not understood |
+| Wi-Fi, clock, account token, firmware update, technician modes | other channels | Could cut the machine off from the official app or damage it |

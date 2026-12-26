@@ -2,7 +2,7 @@
 
 from typing import Final
 
-DOMAIN: Final = "dolce_gusto_neo"
+DOMAIN: Final = "nestle_dolce_gusto"
 CONF_SERIAL: Final = "serial"
-MANUFACTURER: Final = "Nescafé Dolce Gusto"
+MANUFACTURER: Final = "Nestlé Dolce Gusto"
 MODEL: Final = "NEO"

@@ -4,7 +4,7 @@ Contributions are welcome, especially from owners of other machines or in other 
 
 ## Report a capsule
 
-Open an issue with the code shown by the *Capsule* sensor (attribute `code`), the exact name on the box and your country. Or edit `custom_components/dolce_gusto_neo/capsules.py`.
+Open an issue with the code shown by the *Capsule* sensor (attribute `pod_code` or `pouch_code`), the exact name on the box and your country. Or edit `custom_components/nestle_dolce_gusto/capsules.py`.
 
 ## Report another machine
 

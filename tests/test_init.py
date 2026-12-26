@@ -3,6 +3,7 @@
 import time
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
 from bleak.backends.scanner import AdvertisementData
 from homeassistant.components.bluetooth import (
     BluetoothChange,
@@ -10,11 +11,18 @@ from homeassistant.components.bluetooth import (
 )
 from homeassistant.config_entries import SOURCE_BLUETOOTH, SOURCE_USER, ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.dolce_gusto_neo.client import NeoError, NeoPairingError
-from custom_components.dolce_gusto_neo.const import DOMAIN
-from custom_components.dolce_gusto_neo.protocol import SERVICE_UUID, NeoData
+from custom_components.nestle_dolce_gusto.client import (
+    NeoError,
+    NeoPairingError,
+    NeoRejectedError,
+    NeoStateError,
+)
+from custom_components.nestle_dolce_gusto.const import DOMAIN
+from custom_components.nestle_dolce_gusto.protocol import SERVICE_UUID, Action, NeoData
 
 ADDRESS = "AA:BB:CC:DD:EE:FF"
 INFO = BluetoothServiceInfoBleak(
@@ -39,8 +47,8 @@ DATA = NeoData(
     counters={"pod_drinks": 7},
     capsule_code=9999,
 )
-FLOW = "custom_components.dolce_gusto_neo.config_flow"
-COORDINATOR = "custom_components.dolce_gusto_neo.coordinator"
+FLOW = "custom_components.nestle_dolce_gusto.config_flow"
+COORDINATOR = "custom_components.nestle_dolce_gusto.coordinator"
 
 
 async def test_flow_recovers_from_errors(hass) -> None:
@@ -120,3 +128,70 @@ async def test_sleep_wake_and_keep_values(hass) -> None:
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_every_control_is_disabled_by_default(hass) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ADDRESS, data={"address": ADDRESS})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    controls = [
+        item
+        for item in er.async_entries_for_config_entry(
+            er.async_get(hass), entry.entry_id
+        )
+        if item.domain in ("button", "switch")
+    ]
+    assert len(controls) == 8
+    assert all(item.disabled for item in controls)
+
+
+async def test_send_reports_problems_and_keeps_identified_capsule(hass) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ADDRESS, data={"address": ADDRESS})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+    with pytest.raises(HomeAssistantError):
+        await coordinator.async_send(Action.STOP)
+    with (
+        patch(f"{COORDINATOR}.bluetooth.async_ble_device_from_address"),
+        patch(f"{COORDINATOR}.async_read", AsyncMock(return_value=DATA)),
+        patch(
+            f"{COORDINATOR}.async_send",
+            AsyncMock(
+                side_effect=[
+                    NeoStateError,
+                    NeoRejectedError,
+                    NeoError,
+                    b"006D0001",
+                ]
+            ),
+        ),
+    ):
+        for key in ("wrong_state", "rejected", "command_failed"):
+            with pytest.raises(HomeAssistantError) as err:
+                await coordinator.async_send(Action.START_BREWING)
+            assert err.value.translation_key == key
+        await coordinator.async_send(Action.IDENTIFY_CAPSULE)
+    await hass.async_block_till_done()
+    state = hass.states.get("sensor.dolce_gusto_neo_capsule_experimental")
+    assert state.attributes["pod_code"] == 109
+    assert state.attributes["pouch_code"] == 1
+    assert "Espresso" in state.state
+
+
+async def test_identified_capsule_is_forgotten_once_removed(hass) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ADDRESS, data={"address": ADDRESS})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+    coordinator.identified = (109, None)
+    with (
+        patch(f"{COORDINATOR}.bluetooth.async_ble_device_from_address"),
+        patch(
+            f"{COORDINATOR}.async_read",
+            AsyncMock(return_value=NeoData(state="no_capsule")),
+        ),
+    ):
+        await coordinator.async_refresh()
+    assert coordinator.identified is None

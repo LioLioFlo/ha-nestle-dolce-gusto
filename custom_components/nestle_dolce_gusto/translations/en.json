@@ -125,10 +125,49 @@
       },
       "no_water": {
         "name": "Water missing"
+      }
+    },
+    "button": {
+      "start_brewing": {
+        "name": "Start drink"
       },
+      "stop": {
+        "name": "Stop"
+      },
+      "start_rinsing": {
+        "name": "Start rinsing"
+      },
+      "start_descaling": {
+        "name": "Start descaling"
+      },
+      "needle_service": {
+        "name": "Needle cleaning mode"
+      },
+      "read_capsule": {
+        "name": "Read capsule"
+      },
+      "identify_capsule": {
+        "name": "Identify capsule"
+      }
+    },
+    "switch": {
       "active_standby": {
         "name": "Active standby"
       }
+    }
+  },
+  "exceptions": {
+    "asleep": {
+      "message": "The machine is asleep or out of Bluetooth range. Wake it and try again."
+    },
+    "wrong_state": {
+      "message": "The machine is not ready for this action. A drink needs a capsule and the ready state; rinsing and descaling need the capsule removed."
+    },
+    "rejected": {
+      "message": "The machine refused the action."
+    },
+    "command_failed": {
+      "message": "No confirmation from the machine: {error}. The action may still have started, check before trying again."
     }
   }
 }

@@ -8,7 +8,6 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
-from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -47,12 +46,6 @@ BINARY_SENSORS = (
         translation_key="no_water",
         device_class=BinarySensorDeviceClass.PROBLEM,
         value_fn=_alert("no_water"),
-    ),
-    NeoBinaryDescription(
-        key="active_standby",
-        translation_key="active_standby",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda data: data.active_standby,
     ),
 )
 BUSY = NeoBinaryDescription(

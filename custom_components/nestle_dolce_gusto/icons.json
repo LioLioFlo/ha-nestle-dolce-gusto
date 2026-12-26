@@ -1,0 +1,40 @@
+{
+  "entity": {
+    "button": {
+      "start_brewing": {
+        "default": "mdi:coffee"
+      },
+      "stop": {
+        "default": "mdi:stop"
+      },
+      "start_rinsing": {
+        "default": "mdi:water-sync"
+      },
+      "start_descaling": {
+        "default": "mdi:shimmer"
+      },
+      "needle_service": {
+        "default": "mdi:needle"
+      },
+      "read_capsule": {
+        "default": "mdi:barcode-scan"
+      },
+      "identify_capsule": {
+        "default": "mdi:magnify"
+      }
+    },
+    "sensor": {
+      "state": {
+        "default": "mdi:coffee-maker"
+      },
+      "capsule": {
+        "default": "mdi:coffee"
+      }
+    },
+    "switch": {
+      "active_standby": {
+        "default": "mdi:power-sleep"
+      }
+    }
+  }
+}

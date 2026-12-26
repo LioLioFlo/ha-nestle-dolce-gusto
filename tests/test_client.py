@@ -5,8 +5,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from bleak.exc import BleakError
 
-from custom_components.dolce_gusto_neo import protocol as p
-from custom_components.dolce_gusto_neo.client import NeoPairingError, async_read
+from custom_components.nestle_dolce_gusto import protocol as p
+from custom_components.nestle_dolce_gusto.client import (
+    NeoPairingError,
+    NeoRejectedError,
+    NeoStateError,
+    async_read,
+    async_send,
+)
 
 
 def _client(pair_results):
@@ -24,7 +30,7 @@ def _client(pair_results):
 
 def _patch(client):
     return patch(
-        "custom_components.dolce_gusto_neo.client.establish_connection",
+        "custom_components.nestle_dolce_gusto.client.establish_connection",
         AsyncMock(return_value=client),
     )
 
@@ -52,3 +58,49 @@ async def test_first_pairing_only_writes_pairing_mode() -> None:
     client.write_gatt_char.assert_awaited_once_with(
         p.CHAR_PAIRING_STATUS, b"\x02", response=True
     )
+
+
+def _control_client(state: int, response: bytes):
+    client = _client([None])
+    client.read_gatt_char = AsyncMock(return_value=state.to_bytes(2, "little"))
+    client.start_notify = AsyncMock()
+
+    async def write(*args, **kwargs):
+        client.start_notify.await_args.args[1](None, bytearray(response))
+
+    client.write_gatt_char = AsyncMock(side_effect=write)
+    return client
+
+
+async def test_action_frame() -> None:
+    client = _control_client(5, b"OK;")
+    with _patch(client):
+        await async_send(MagicMock(), p.Action.SET_ACTIVE_STANDBY, b"\x01")
+    client.write_gatt_char.assert_awaited_once_with(
+        p.CHAR_ACTION_REQUEST, b"\x08\x01", response=True
+    )
+
+
+async def test_pouring_actions_are_blocked_in_the_wrong_state() -> None:
+    for action, state in (
+        (p.Action.START_BREWING, 5),
+        (p.Action.START_RINSING, 17),
+        (p.Action.START_DESCALING, 17),
+    ):
+        client = _control_client(state, b"OK")
+        with _patch(client), pytest.raises(NeoStateError):
+            await async_send(MagicMock(), action)
+        client.write_gatt_char.assert_not_called()
+
+
+async def test_refused_action() -> None:
+    client = _control_client(17, b"PAR")
+    with _patch(client), pytest.raises(NeoRejectedError):
+        await async_send(MagicMock(), p.Action.START_BREWING)
+    client.write_gatt_char.assert_awaited_once()
+
+
+def test_identified_capsules() -> None:
+    assert p.parse_identified_capsules(b"006D0001") == (109, 1)
+    assert p.parse_identified_capsules(b"006D0000") == (109, None)
+    assert p.parse_identified_capsules(b"KO") == (None, None)

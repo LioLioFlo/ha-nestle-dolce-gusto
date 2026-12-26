@@ -125,10 +125,49 @@
       },
       "no_water": {
         "name": "Manque d'eau"
+      }
+    },
+    "button": {
+      "start_brewing": {
+        "name": "Lancer la boisson"
       },
+      "stop": {
+        "name": "Arrêter"
+      },
+      "start_rinsing": {
+        "name": "Lancer un rinçage"
+      },
+      "start_descaling": {
+        "name": "Lancer un détartrage"
+      },
+      "needle_service": {
+        "name": "Mode nettoyage de l'aiguille"
+      },
+      "read_capsule": {
+        "name": "Lire la capsule"
+      },
+      "identify_capsule": {
+        "name": "Identifier la capsule"
+      }
+    },
+    "switch": {
       "active_standby": {
         "name": "Veille active"
       }
+    }
+  },
+  "exceptions": {
+    "asleep": {
+      "message": "La machine est en veille ou hors de portée Bluetooth. Réveillez-la et réessayez."
+    },
+    "wrong_state": {
+      "message": "La machine n'est pas prête pour cette action. Une boisson demande une capsule et l'état « Prête » ; le rinçage et le détartrage demandent de retirer la capsule."
+    },
+    "rejected": {
+      "message": "La machine a refusé l'action."
+    },
+    "command_failed": {
+      "message": "Pas de confirmation de la machine : {error}. L'action a peut-être démarré, vérifiez avant de réessayer."
     }
   }
 }

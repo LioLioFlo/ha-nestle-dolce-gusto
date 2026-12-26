@@ -2,7 +2,7 @@
 
 Interoperability notes, written from observing a NEO Latte and studying the official Android app. Values are little-endian. UUIDs are `28faXXXX-a1e2-4dd9-8f1e-68b50f63cdef`; the advertised service is `0100`.
 
-**Checked on a machine**: pairing, reconnecting, serial number, state and counters. **From the app only**: error and alert codes, progress, extraction log.
+**Checked on a machine**: pairing, reconnecting, serial number, state and counters. **From the app only**: error and alert codes, progress, extraction log, actions.
 
 | Characteristic | Content |
 | --- | --- |
@@ -12,11 +12,13 @@ Interoperability notes, written from observing a NEO Latte and studying the offi
 | `0202` | Error, u16 |
 | `0203` | Active alerts, u16 bit field |
 | `0204` | Brewing progress, u16, unit unknown |
+| `0301` | Action request: action id (1 byte), then its parameters |
+| `0302` | Action response, text: starts with `OK`, or `PAR` for a bad parameter. Action 12 returns two 4-digit hexadecimal codes, pod then pouch |
 | `0303` | LED colour, LED mode, connectivity LED, active standby (1 byte each) |
 | `0305` | 14 lifetime counters, u16 each |
 | `0306` | Extraction log entry; recipe id at offset 71, u16 |
 
-Names for each value are in [`protocol.py`](../custom_components/dolce_gusto_neo/protocol.py).
+Names for each value are in [`protocol.py`](../custom_components/nestle_dolce_gusto/protocol.py).
 
 ## Pairing
 
@@ -29,3 +31,7 @@ On later connections, encrypt the link with the stored key and do not write to `
 ## Extraction log
 
 It read as all zeros in the only test so far. Moving to the next entry requires a write, which might remove data the official app needs, so the integration never does it.
+
+## Actions
+
+See [COMMANDS.md](COMMANDS.md).
