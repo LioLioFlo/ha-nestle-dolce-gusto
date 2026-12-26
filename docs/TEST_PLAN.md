@@ -9,13 +9,13 @@ First tests on a real NEO Latte. Stop at the first unexpected behaviour. Someone
 
 ## 1. Reading only (nothing pours)
 
-- [ ] Wake the machine: it is discovered. Add it: pairing succeeds.
+- [x] Wake the machine: it is discovered. Add it: pairing succeeds.
 - [ ] Every button and the switch are disabled.
 - [ ] State and counters match the machine and the official app.
 - [ ] Remove the water tank: the alert appears, then clears.
-- [ ] Left alone, the machine falls asleep by itself (it did not with 0.2.1).
-- [ ] Let it sleep: the state becomes "asleep" and the counters stay.
-- [ ] Wake it: it reconnects without pairing again.
+- [x] Left alone, the machine falls asleep by itself (checked with 0.2.3; it did not with 0.2.1).
+- [x] Let it sleep: the state becomes "asleep" and the counters stay.
+- [x] Wake it: it reconnects without pairing again.
 - [ ] Restart the Bluetooth proxy: it still reconnects.
 - [ ] The official app still connects.
 

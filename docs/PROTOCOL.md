@@ -38,4 +38,4 @@ See [COMMANDS.md](COMMANDS.md).
 
 ## Sleep
 
-Measured once on a NEO Latte: the machine stopped advertising about 5 minutes after the last connection. Connecting every 15 seconds kept it awake for at least 90 minutes.
+Measured twice on one NEO Latte: the machine stopped advertising about 5 minutes after the last connection. Connecting every 15 seconds kept it awake for at least 90 minutes.
