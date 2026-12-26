@@ -71,6 +71,8 @@ STATES: Final[dict[int, str]] = {
     17: "ready",
     18: "cleaning",
 }
+WAITING_FOR_CAPSULE: Final = "waiting_for_capsule"
+READING_CAPSULE: Final = "reading_capsule"
 BUSY_STATES: Final = frozenset(
     {"hot_water", "rinsing", "descaling", "brewing", "cleaning"}
 )

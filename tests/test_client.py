@@ -105,3 +105,33 @@ def test_identified_capsules() -> None:
     assert p.parse_identified_capsules(b"006D0000") == (109, None)
     assert p.parse_identified_capsules(b"006EFFFF") == (110, None)
     assert p.parse_identified_capsules(b"KO") == (None, None)
+
+
+def _capsule_client(states: list[int]):
+    client = _control_client(9, b"OK")
+    client.read_gatt_char = AsyncMock(
+        side_effect=[state.to_bytes(2, "little") for state in states]
+    )
+    return client
+
+
+async def test_start_drink_reads_the_capsule_first() -> None:
+    client = _capsule_client([9, 9, 4, 4, 17])
+    with _patch(client), patch("asyncio.sleep", AsyncMock()):
+        await async_send(MagicMock(), p.Action.START_BREWING)
+    assert [call.args[1] for call in client.write_gatt_char.await_args_list] == [
+        b"\x0d",
+        b"\x01",
+    ]
+
+
+async def test_no_drink_when_the_capsule_is_not_accepted() -> None:
+    for states in ([9, 4, 14], [9, *[4] * 30]):
+        client = _capsule_client(states)
+        with (
+            _patch(client),
+            patch("asyncio.sleep", AsyncMock()),
+            pytest.raises(NeoStateError),
+        ):
+            await async_send(MagicMock(), p.Action.START_BREWING)
+        client.write_gatt_char.assert_awaited_once()
