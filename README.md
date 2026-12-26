@@ -4,7 +4,7 @@ Community integration to follow a Nescafé Dolce Gusto **NEO** coffee machine in
 
 > **Early test version (0.2.0).** Reading has only been checked outside Home Assistant, and no command has been tested on a real machine. Use it at your own risk.
 
-> **Community project, not an official product.** Nestlé, Nescafé, Dolce Gusto and NEO are registered trademarks that belong to their respective owners. They are used here only to say which machines this integration works with. This project is not affiliated with, sponsored by or endorsed by Nestlé.
+> **Community project, not an official product.** Nestlé, Nescafé, Dolce Gusto and NEO are registered trademarks that belong to their respective owners. They are used here only to say which machines this integration works with. This project is not affiliated with, sponsored by or endorsed by Nestlé. The Nescafé Dolce Gusto logo belongs to its owner, is used for identification only, and is not covered by the MIT license of this repository.
 
 *[Résumé en français plus bas.](#en-français)*
 
@@ -77,7 +77,7 @@ Protocol notes are in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 Cette intégration lit une machine Dolce Gusto NEO dans Home Assistant, en Bluetooth local, sans compte ni cloud : état, alertes, erreurs et compteurs. Les commandes (boisson, arrêt, rinçage, détartrage...) existent, mais **tous les boutons sont désactivés par défaut, par sécurité** : certains font couler un liquide très chaud. Aucune commande n'a encore été testée sur une vraie machine, voir la [liste des commandes](docs/COMMANDS.md).
 
-**Projet communautaire, non officiel.** Nestlé, Nescafé, Dolce Gusto et NEO sont des marques déposées qui appartiennent à leurs propriétaires respectifs. Ce projet n'est ni affilié à Nestlé, ni approuvé par Nestlé.
+**Projet communautaire, non officiel.** Nestlé, Nescafé, Dolce Gusto et NEO sont des marques déposées qui appartiennent à leurs propriétaires respectifs. Ce projet n'est ni affilié à Nestlé, ni approuvé par Nestlé. Le logo Nescafé Dolce Gusto appartient à son propriétaire, sert uniquement à identifier la marque et n'est pas couvert par la licence MIT du projet.
 
 Il faut un proxy Bluetooth ESPHome près de la machine. Après l'installation, fermez l'app Dolce Gusto, réveillez la machine, puis ajoutez-la dans *Paramètres > Appareils et services*.
 
