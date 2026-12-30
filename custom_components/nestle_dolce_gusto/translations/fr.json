@@ -117,6 +117,143 @@
       },
       "hot_water_servings": {
         "name": "Eaux chaudes"
+      },
+      "led_color": {
+        "name": "Couleur du voyant",
+        "state": {
+          "red": "Rouge",
+          "green": "Vert",
+          "blue": "Bleu",
+          "white": "Blanc",
+          "yellow": "Jaune",
+          "pink": "Rose",
+          "orange": "Orange",
+          "turquoise": "Turquoise",
+          "off": "Éteint"
+        }
+      },
+      "led_mode": {
+        "name": "Mode du voyant",
+        "state": {
+          "off": "Éteint",
+          "fixed": "Fixe",
+          "blinking_slow": "Clignotement lent",
+          "blinking_fast": "Clignotement rapide",
+          "pulsing": "Pulsation",
+          "timed_blink_slow": "Clignotement lent temporaire",
+          "timed_blink_fast": "Clignotement rapide temporaire"
+        }
+      },
+      "connectivity_led": {
+        "name": "Voyant de connexion",
+        "state": {
+          "off": "Éteint",
+          "fixed": "Fixe",
+          "blinking_slow": "Clignotement lent",
+          "blinking_fast": "Clignotement rapide",
+          "pulsing": "Pulsation",
+          "timed_blink_slow": "Clignotement lent temporaire",
+          "timed_blink_fast": "Clignotement rapide temporaire"
+        }
+      },
+      "wifi_state": {
+        "name": "État du Wi-Fi",
+        "state": {
+          "not_configured": "Non configuré",
+          "not_connected": "Non connecté",
+          "connecting": "Connexion en cours",
+          "connected": "Connecté",
+          "wps_ongoing": "WPS en cours",
+          "connection_failed": "Échec de connexion",
+          "server_not_reachable": "Serveur Nestlé injoignable",
+          "mqtt_not_set": "Serveur Nestlé non défini"
+        }
+      },
+      "update": {
+        "name": "Mise à jour",
+        "state": {
+          "up_to_date": "À jour",
+          "available": "Disponible",
+          "in_progress": "En cours"
+        }
+      },
+      "valve_position": {
+        "name": "Position de la vanne",
+        "state": {
+          "hot": "Chaud",
+          "cold": "Froid",
+          "middle": "Milieu"
+        }
+      },
+      "pod_reader_state": {
+        "name": "Lecteur de capsule",
+        "state": {
+          "no_code": "Aucun code",
+          "code_read": "Code lu",
+          "invalid_code": "Code invalide",
+          "bad_quality": "Lecture difficile",
+          "module_error": "Erreur du lecteur",
+          "without_code": "Capsule sans code"
+        }
+      },
+      "pouch_reader_state": {
+        "name": "Lecteur côté lait",
+        "state": {
+          "no_code": "Aucun code",
+          "code_read": "Code lu",
+          "invalid_code": "Code invalide",
+          "bad_quality": "Lecture difficile",
+          "module_error": "Erreur du lecteur",
+          "without_code": "Capsule sans code"
+        }
+      },
+      "wifi_ssid": {
+        "name": "Réseau Wi-Fi"
+      },
+      "wifi_ip": {
+        "name": "Adresse IP"
+      },
+      "wifi_mac": {
+        "name": "Adresse MAC Wi-Fi"
+      },
+      "firmware": {
+        "name": "Version du firmware"
+      },
+      "software": {
+        "name": "Version du logiciel"
+      },
+      "target_temperature": {
+        "name": "Température visée"
+      },
+      "heater_temperature": {
+        "name": "Température de chauffe"
+      },
+      "flow": {
+        "name": "Débit"
+      },
+      "pump": {
+        "name": "Pompe"
+      },
+      "volume": {
+        "name": "Volume"
+      },
+      "pod_unit_position": {
+        "name": "Position du bloc capsule"
+      },
+      "pod_motor_current": {
+        "name": "Courant moteur capsule"
+      },
+      "pod_max_current_lever": {
+        "name": "Courant max capsule, levier"
+      },
+      "pod_max_current_plate": {
+        "name": "Courant max capsule, plaque de douche"
+      },
+      "pouch_unit_position": {
+        "name": "Position du bloc lait"
+      },
+      "pouch_motor_current": {
+        "name": "Courant moteur lait"
       }
     },
     "binary_sensor": {
@@ -125,6 +262,30 @@
       },
       "no_water": {
         "name": "Manque d'eau"
+      },
+      "brewing_aborted": {
+        "name": "Préparation interrompue"
+      },
+      "invalid_pod": {
+        "name": "Capsule invalide"
+      },
+      "invalid_pouch": {
+        "name": "Capsule de lait invalide"
+      },
+      "bin_removed": {
+        "name": "Bac à capsules retiré"
+      },
+      "slider_open": {
+        "name": "Tiroir ouvert"
+      },
+      "door_open": {
+        "name": "Porte ouverte"
+      },
+      "read_required": {
+        "name": "Lecture de la capsule demandée"
+      },
+      "needle_service": {
+        "name": "Entretien de l'aiguille"
       }
     },
     "button": {
@@ -153,6 +314,9 @@
     "switch": {
       "active_standby": {
         "name": "Veille active"
+      },
+      "monitoring": {
+        "name": "Mode mesures en direct"
       }
     }
   },
@@ -168,6 +332,34 @@
     },
     "command_failed": {
       "message": "Pas de confirmation de la machine : {error}. L'action a peut-être démarré, vérifiez avant de réessayer."
+    }
+  },
+  "selector": {
+    "side": {
+      "options": {
+        "pod": "Capsule de café",
+        "pouch": "Capsule de lait"
+      }
+    }
+  },
+  "services": {
+    "read_recipe": {
+      "name": "Lire une recette enregistrée",
+      "description": "Renvoie la recette brute enregistrée dans la machine à cette position. Ne modifie rien.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Machine",
+          "description": "Machine à lire."
+        },
+        "side": {
+          "name": "Côté",
+          "description": "Capsule de café ou de lait."
+        },
+        "index": {
+          "name": "Position",
+          "description": "Position dans la mémoire de la machine, à partir de 0."
+        }
+      }
     }
   }
 }

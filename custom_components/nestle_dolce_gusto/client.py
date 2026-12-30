@@ -67,7 +67,7 @@ async def async_send(
     except (BleakError, TimeoutError) as err:
         raise NeoError(str(err) or type(err).__name__) from err
     if result.startswith(b"PAR") or (
-        action is not Action.IDENTIFY_CAPSULE and not p.is_accepted(result)
+        action not in p.DATA_ACTIONS and not p.is_accepted(result)
     ):
         raise NeoRejectedError(result[:16].hex())
     return result
@@ -125,13 +125,36 @@ async def _read_all(client: BleakClient) -> NeoData:
     async def read(uuid: str) -> bytes:
         return bytes(await client.read_gatt_char(uuid))
 
+    async def read_optional(uuid: str) -> bytes:
+        """Read a value that a firmware may not offer."""
+        try:
+            return await read(uuid)
+        except BleakError:
+            if not client.is_connected:
+                raise
+            return b""
+
+    hmi = await read(p.CHAR_HMI)
+    led_color, led_mode, connectivity_led = p.parse_leds(hmi)
+    wifi_state, wifi_ssid, wifi_ip = p.parse_wifi(await read_optional(p.CHAR_WIFI))
     return NeoData(
-        serial=p.parse_serial(await read(p.CHAR_SERIAL)),
+        serial=p.parse_text(await read(p.CHAR_SERIAL)),
         state=p.parse_state(await read(p.CHAR_STATE)),
         error=p.parse_error(await read(p.CHAR_ERROR)),
         alerts=p.parse_alerts(await read(p.CHAR_ALERT)),
         progress=p.parse_progress(await read(p.CHAR_PROGRESS)),
-        active_standby=p.parse_active_standby(await read(p.CHAR_HMI)),
+        active_standby=p.parse_active_standby(hmi),
         counters=p.parse_counters(await read(p.CHAR_COUNTERS)),
         capsule_code=p.parse_capsule_code(await read(p.CHAR_EXTRACTION_LOG)),
+        led_color=led_color,
+        led_mode=led_mode,
+        connectivity_led=connectivity_led,
+        wifi_state=wifi_state,
+        wifi_ssid=wifi_ssid,
+        wifi_ip=wifi_ip,
+        wifi_mac=p.parse_mac(await read_optional(p.CHAR_WIFI_MAC)),
+        update=p.parse_update(await read_optional(p.CHAR_UPDATE)),
+        firmware=p.parse_text(await read_optional(p.CHAR_FIRMWARE)),
+        software=p.parse_text(await read_optional(p.CHAR_SOFTWARE)),
+        monitoring=p.parse_monitoring(await read_optional(p.CHAR_MONITORING)),
     )

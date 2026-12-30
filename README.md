@@ -2,7 +2,7 @@
 
 Community integration to follow a Nescafé Dolce Gusto **NEO Latte** coffee machine in Home Assistant over local Bluetooth. No account and no cloud.
 
-> **Early test version (0.2.6).** Pairing and a first reading work in Home Assistant on one NEO Latte. Three commands were tried once: read capsule, identify capsule and start drink. Use it at your own risk.
+> **Early test version (0.3.0).** Pairing and a first reading work in Home Assistant on one NEO Latte. Three commands were tried once: read capsule, identify capsule and start drink. Use it at your own risk.
 
 > **Community project, not an official product.** Nestlé, Nescafé, Dolce Gusto and NEO are registered trademarks that belong to their respective owners. They are used here only to say which machines this integration works with. This project is not affiliated with, sponsored by or endorsed by Nestlé. The Nescafé Dolce Gusto logo belongs to its owner, is used for identification only, and is not covered by the MIT license of this repository.
 
@@ -28,20 +28,26 @@ Both have Wi-Fi and Bluetooth, but the official app talks to them with two diffe
 | Entity | Notes |
 | --- | --- |
 | State | Asleep, preheating, ready, brewing, rinsing... |
-| Running, problem, error | |
-| Descaling needed, water missing | From the machine's own alerts |
+| Error | |
+| 10 alerts | Descaling needed, water missing, door open, bin removed... |
+| Lights, Wi-Fi, firmware | Button light, Wi-Fi state and address, versions, update status |
+| Live measurements | Temperatures, flow, pump... Disabled by default, only filled in monitoring mode, never tested |
 | 14 lifetime counters | Drinks, rinses, descalings, errors... |
 | Capsule | **Experimental**, see below |
 | Progress | Disabled by default, unit not verified |
-| 7 buttons and 1 switch | **All disabled by default for safety**, see below |
+| 7 buttons and 2 switches | **All disabled by default for safety**, see below |
 
 Several machines can be added; each one gets its own device.
 
 The machine only talks while it is awake. Home Assistant reads it about every 15 seconds after it wakes up and while something changes. After one minute without any change, it leaves the machine alone for almost 6 minutes, because each connection restarts its sleep timer (measured at about 5 minutes on a NEO Latte). A short event, or a drink made during that pause, can therefore show up late. Counters keep their last value while the machine sleeps, and are empty after a Home Assistant restart until the next wake-up.
 
+The entities follow what the machine offers over Bluetooth, nothing is made up. What is left out, and why, is in the [command list](docs/COMMANDS.md).
+
+The `read_recipe` action returns a recipe stored in the machine, without changing it (never tested).
+
 ## Controls are hidden for safety
 
-Start drink, stop, rinsing, descaling, needle cleaning, capsule reading and active standby exist, but **every one is disabled by default**. Some pour very hot liquid, and Home Assistant cannot see whether a cup is in place. Never put them in an automation that can run while nobody is there.
+Start drink, stop, rinsing, descaling, needle cleaning, capsule reading, active standby and monitoring mode exist, but **every one is disabled by default**. Some pour very hot liquid, and Home Assistant cannot see whether a cup is in place. Never put them in an automation that can run while nobody is there.
 
 The [command list](docs/COMMANDS.md) shows each command, whether it has a button and whether it was tested. See also the [test plan](docs/TEST_PLAN.md).
 

@@ -10,14 +10,27 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .capsules import CAPSULES
 from .coordinator import NeoConfigEntry
 from .entity import NeoEntity
-from .protocol import COUNTERS, ERRORS, OTHER_ERROR, STATES, NeoData
+from .protocol import (
+    COUNTERS,
+    ERRORS,
+    LED_COLORS,
+    LED_MODES,
+    MONITORING_VALUES,
+    OTHER_ERROR,
+    READER_STATES,
+    STATES,
+    UPDATE_STATES,
+    VALVE_POSITIONS,
+    WIFI_STATES,
+    NeoData,
+)
 
 PARALLEL_UPDATES = 0
 
@@ -28,7 +41,7 @@ ASLEEP = "asleep"
 class NeoSensorDescription(SensorEntityDescription):
     """Sensor description with its value getter."""
 
-    value_fn: Callable[[NeoData], int | str | None]
+    value_fn: Callable[[NeoData], float | str | None]
 
 
 def _capsule_name(code: int | None) -> str | None:
@@ -73,6 +86,66 @@ SENSORS = (
         )
         for name in COUNTERS
     ),
+    *(
+        NeoSensorDescription(
+            key=name,
+            translation_key=name,
+            device_class=SensorDeviceClass.ENUM,
+            options=list(options),
+            entity_category=EntityCategory.DIAGNOSTIC,
+            value_fn=lambda data, name=name: getattr(data, name),
+        )
+        for name, options in (
+            ("led_color", LED_COLORS),
+            ("led_mode", LED_MODES),
+            ("connectivity_led", LED_MODES),
+            ("wifi_state", WIFI_STATES.values()),
+            ("update", UPDATE_STATES),
+        )
+    ),
+    *(
+        NeoSensorDescription(
+            key=name,
+            translation_key=name,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            value_fn=lambda data, name=name: getattr(data, name),
+        )
+        for name in ("wifi_ssid", "wifi_ip", "wifi_mac", "firmware", "software")
+    ),
+    # Live measurements: only meaningful while monitoring mode is on.
+    *(
+        NeoSensorDescription(
+            key=name,
+            translation_key=name,
+            device_class=(
+                SensorDeviceClass.TEMPERATURE if name.endswith("temperature") else None
+            ),
+            native_unit_of_measurement=(
+                UnitOfTemperature.CELSIUS if name.endswith("temperature") else None
+            ),
+            state_class=SensorStateClass.MEASUREMENT,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
+            value_fn=lambda data, name=name: data.monitoring.get(name),
+        )
+        for name in MONITORING_VALUES
+    ),
+    *(
+        NeoSensorDescription(
+            key=name,
+            translation_key=name,
+            device_class=SensorDeviceClass.ENUM,
+            options=list(options),
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
+            value_fn=lambda data, name=name: data.monitoring.get(name),
+        )
+        for name, options in (
+            ("valve_position", VALVE_POSITIONS),
+            ("pod_reader_state", READER_STATES),
+            ("pouch_reader_state", READER_STATES),
+        )
+    ),
 )
 
 
@@ -98,7 +171,7 @@ class NeoSensor(NeoEntity, SensorEntity):
     entity_description: NeoSensorDescription
 
     @property
-    def native_value(self) -> int | str | None:
+    def native_value(self) -> float | str | None:
         """Return the last known value."""
         if self.coordinator.data is None:
             return None
@@ -114,7 +187,7 @@ class NeoStateSensor(NeoSensor):
         return not self.coordinator.awake or self.coordinator.last_update_success
 
     @property
-    def native_value(self) -> int | str | None:
+    def native_value(self) -> float | str | None:
         """Return the state, or asleep when the machine is not advertising."""
         return super().native_value if self.coordinator.awake else ASLEEP
 

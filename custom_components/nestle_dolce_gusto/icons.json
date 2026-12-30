@@ -29,12 +29,26 @@
       },
       "capsule": {
         "default": "mdi:coffee"
+      },
+      "led_color": {
+        "default": "mdi:led-on"
+      },
+      "wifi_state": {
+        "default": "mdi:wifi"
       }
     },
     "switch": {
       "active_standby": {
         "default": "mdi:power-sleep"
+      },
+      "monitoring": {
+        "default": "mdi:chart-line"
       }
+    }
+  },
+  "services": {
+    "read_recipe": {
+      "service": "mdi:book-open-variant"
     }
   }
 }

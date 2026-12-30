@@ -4,7 +4,7 @@ Interoperability notes, written from observing a NEO Latte and studying the offi
 
 This is the NEO Latte (N2) only. In the official app, the NEO Caffè (N1) has a separate protocol under `a062XXXX-f0f3-4cc9-bfc6-199b7e4bee2f`, not documented here.
 
-**Checked on a machine**: pairing, reconnecting, serial number, state and counters. **From the app only**: error and alert codes, progress, extraction log, actions.
+**Checked on a machine**: pairing, reconnecting, serial number, state and counters. **From the app only**: error and alert codes, extraction log, live measurements, Wi-Fi layout, update status, and most actions.
 
 | Characteristic | Content |
 | --- | --- |
@@ -17,8 +17,20 @@ This is the NEO Latte (N2) only. In the official app, the NEO Caffè (N1) has a 
 | `0301` | Action request: action id (1 byte), then its parameters |
 | `0302` | Action response, text: starts with `OK`, or `PAR` for a bad parameter. Action 12 returns two 4-digit hexadecimal codes, pod then pouch, `FFFF` when absent or not read yet |
 | `0303` | LED colour, LED mode, connectivity LED, active standby (1 byte each) |
+| `0304` | Live measurements, only in monitoring mode: time u32, target and heater temperature (tenths of °C), flow, pump, volume, motor positions and currents, valve, capsule readers |
 | `0305` | 14 lifetime counters, u16 each |
 | `0306` | Extraction log entry; recipe id at offset 71, u16 |
+
+Other services:
+
+| Characteristic | Content |
+| --- | --- |
+| `82f21932-f300-4e71-b5f5-714578020395` | Wi-Fi: BSSID, DNS 1 and 2, gateway, mask, IPv4 address, state u16, network name (32 bytes) |
+| `82f21935-f300-4e71-b5f5-714578020395` | Wi-Fi MAC address |
+| `167e312a-a9ff-11e9-a2a3-2a2ae2dbcce4` | Firmware update: 0 up to date, 1 available, 2 in progress |
+| `2a26`, `2a28` | Firmware and software versions, text |
+
+Not shown by the integration: the clock (`0102`), whose byte order differs between the app and an observation, and the event log (`0307`), which needs a write to move forward.
 
 Names for each value are in [`protocol.py`](../custom_components/nestle_dolce_gusto/protocol.py).
 

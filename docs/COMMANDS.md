@@ -13,6 +13,8 @@ The commands come from studying the official app. The last column says which one
 | Start descaling (button) | 3 | Without capsule | Long cycle with descaler: large container needed | No |
 | Stop (button) | 4 | Any state | Stops the current action; liquid may still drip | No |
 | Active standby (switch) | 8 | Any state | Changes a setting | No |
+| Monitoring mode (switch) | 9 | Any state | Turns the live measurements on or off | No |
+| Read a stored recipe (`read_recipe` action) | 10, 17 | Any state | Returns the recipe at one position, changes nothing | No |
 | Identify capsule (button) | 12 | Any state | Asks for the codes of the inserted capsules, once they were read | Yes, on an Espresso Intense |
 | Read capsule (button) | 13 | Any state | Starts the capsule reader; the machine becomes ready | Yes |
 | Needle cleaning mode (button) | 19 | Any state | Moves parts for maintenance: keep hands away | No |
@@ -28,7 +30,7 @@ The commands come from studying the official app. The last column says which one
 | Change a recipe | 6 | Needs a signature made by Nestlé's servers |
 | Factory reset | not published | Erases the machine's settings |
 | Unit calibration | 14 | Factory or repair function |
-| Descaling thresholds | 5, 18 | Could hide a real need for descaling |
-| Read or reset stored recipes | 7, 10, 11, 15, 16, 17 | Effect not understood well enough |
-| Monitoring mode | 9 | Purpose not understood |
+| Descaling thresholds | 5, 18 | Could hide a real need for descaling; the current value cannot be read back |
+| Reset a stored recipe | 7, 15 | Cannot be undone; takes a capsule code |
+| Read a recipe by capsule | 11, 16 | Listed in the app but never used by it: format unknown |
 | Wi-Fi, clock, account token, firmware update, technician modes | other channels | Could cut the machine off from the official app or damage it |

@@ -117,6 +117,143 @@
       },
       "hot_water_servings": {
         "name": "Hot water servings"
+      },
+      "led_color": {
+        "name": "Button light colour",
+        "state": {
+          "red": "Red",
+          "green": "Green",
+          "blue": "Blue",
+          "white": "White",
+          "yellow": "Yellow",
+          "pink": "Pink",
+          "orange": "Orange",
+          "turquoise": "Turquoise",
+          "off": "Off"
+        }
+      },
+      "led_mode": {
+        "name": "Button light mode",
+        "state": {
+          "off": "Off",
+          "fixed": "Steady",
+          "blinking_slow": "Blinking slowly",
+          "blinking_fast": "Blinking fast",
+          "pulsing": "Pulsing",
+          "timed_blink_slow": "Slow blink for a while",
+          "timed_blink_fast": "Fast blink for a while"
+        }
+      },
+      "connectivity_led": {
+        "name": "Connectivity light",
+        "state": {
+          "off": "Off",
+          "fixed": "Steady",
+          "blinking_slow": "Blinking slowly",
+          "blinking_fast": "Blinking fast",
+          "pulsing": "Pulsing",
+          "timed_blink_slow": "Slow blink for a while",
+          "timed_blink_fast": "Fast blink for a while"
+        }
+      },
+      "wifi_state": {
+        "name": "Wi-Fi state",
+        "state": {
+          "not_configured": "Not configured",
+          "not_connected": "Not connected",
+          "connecting": "Connecting",
+          "connected": "Connected",
+          "wps_ongoing": "WPS in progress",
+          "connection_failed": "Connection failed",
+          "server_not_reachable": "Nestlé server not reachable",
+          "mqtt_not_set": "Nestlé server not set"
+        }
+      },
+      "update": {
+        "name": "Firmware update",
+        "state": {
+          "up_to_date": "Up to date",
+          "available": "Available",
+          "in_progress": "In progress"
+        }
+      },
+      "valve_position": {
+        "name": "Valve position",
+        "state": {
+          "hot": "Hot",
+          "cold": "Cold",
+          "middle": "Middle"
+        }
+      },
+      "pod_reader_state": {
+        "name": "Pod reader",
+        "state": {
+          "no_code": "No code",
+          "code_read": "Code read",
+          "invalid_code": "Invalid code",
+          "bad_quality": "Hard to read",
+          "module_error": "Reader error",
+          "without_code": "Capsule without code"
+        }
+      },
+      "pouch_reader_state": {
+        "name": "Pouch reader",
+        "state": {
+          "no_code": "No code",
+          "code_read": "Code read",
+          "invalid_code": "Invalid code",
+          "bad_quality": "Hard to read",
+          "module_error": "Reader error",
+          "without_code": "Capsule without code"
+        }
+      },
+      "wifi_ssid": {
+        "name": "Wi-Fi network"
+      },
+      "wifi_ip": {
+        "name": "IP address"
+      },
+      "wifi_mac": {
+        "name": "Wi-Fi MAC address"
+      },
+      "firmware": {
+        "name": "Firmware version"
+      },
+      "software": {
+        "name": "Software version"
+      },
+      "target_temperature": {
+        "name": "Target temperature"
+      },
+      "heater_temperature": {
+        "name": "Heater temperature"
+      },
+      "flow": {
+        "name": "Flow"
+      },
+      "pump": {
+        "name": "Pump"
+      },
+      "volume": {
+        "name": "Volume"
+      },
+      "pod_unit_position": {
+        "name": "Pod unit position"
+      },
+      "pod_motor_current": {
+        "name": "Pod motor current"
+      },
+      "pod_max_current_lever": {
+        "name": "Pod maximum current, lever"
+      },
+      "pod_max_current_plate": {
+        "name": "Pod maximum current, shower plate"
+      },
+      "pouch_unit_position": {
+        "name": "Pouch unit position"
+      },
+      "pouch_motor_current": {
+        "name": "Pouch motor current"
       }
     },
     "binary_sensor": {
@@ -125,6 +262,30 @@
       },
       "no_water": {
         "name": "Water missing"
+      },
+      "brewing_aborted": {
+        "name": "Brewing aborted"
+      },
+      "invalid_pod": {
+        "name": "Invalid pod"
+      },
+      "invalid_pouch": {
+        "name": "Invalid pouch"
+      },
+      "bin_removed": {
+        "name": "Capsule bin removed"
+      },
+      "slider_open": {
+        "name": "Slider open"
+      },
+      "door_open": {
+        "name": "Door open"
+      },
+      "read_required": {
+        "name": "Capsule reading required"
+      },
+      "needle_service": {
+        "name": "Needle service active"
       }
     },
     "button": {
@@ -153,6 +314,9 @@
     "switch": {
       "active_standby": {
         "name": "Active standby"
+      },
+      "monitoring": {
+        "name": "Monitoring mode"
       }
     }
   },
@@ -168,6 +332,34 @@
     },
     "command_failed": {
       "message": "No confirmation from the machine: {error}. The action may still have started, check before trying again."
+    }
+  },
+  "selector": {
+    "side": {
+      "options": {
+        "pod": "Coffee pod",
+        "pouch": "Milk pouch"
+      }
+    }
+  },
+  "services": {
+    "read_recipe": {
+      "name": "Read a stored recipe",
+      "description": "Returns the raw recipe stored in the machine at this position. Changes nothing.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Machine",
+          "description": "Machine to read."
+        },
+        "side": {
+          "name": "Side",
+          "description": "Coffee pod or milk pouch."
+        },
+        "index": {
+          "name": "Index",
+          "description": "Position in the machine's memory, from 0."
+        }
+      }
     }
   }
 }

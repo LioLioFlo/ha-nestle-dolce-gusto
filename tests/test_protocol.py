@@ -15,7 +15,7 @@ def test_decoders() -> None:
         "needle_service",
     }
     assert p.parse_active_standby(b"\x01\x01\x01\x00") is False
-    assert p.parse_serial(b"ABC123\x00\x00") == "ABC123"
+    assert p.parse_text(b"ABC123\x00\x00") == "ABC123"
     counters = p.parse_counters(b"".join(i.to_bytes(2, "little") for i in range(14)))
     assert counters["pod_drinks"] == 0
     assert counters["hot_water_servings"] == 13
@@ -29,3 +29,24 @@ def test_short_data() -> None:
     assert p.parse_active_standby(b"") is None
     assert p.parse_capsule_code(b"") is None
     assert p.parse_counters(b"\x01") == {}
+    assert p.parse_leds(b"") == (None, None, None)
+    assert p.parse_wifi(b"") == (None, None, None)
+    assert p.parse_mac(b"") is None
+    assert p.parse_update(b"") is None
+    assert p.parse_monitoring(b"") == {}
+
+
+def test_device_details() -> None:
+    assert p.parse_leds(b"\x03\x01\x02\x00") == ("white", "fixed", "blinking_slow")
+    wifi = bytes(22) + bytes([192, 0, 2, 10]) + b"\x03\x00" + b"Home".ljust(32, b"\0")
+    assert p.parse_wifi(wifi) == ("connected", "Home", "192.0.2.10")
+    assert p.parse_mac(bytes.fromhex("aabbccddeeff")) == "aa:bb:cc:dd:ee:ff"
+    assert p.parse_update(b"\x01") == "available"
+    data = bytearray(33)
+    data[6:8] = (925).to_bytes(2, "little")
+    data[22] = 1
+    data[27] = 5
+    values = p.parse_monitoring(bytes(data))
+    assert values["heater_temperature"] == 92.5
+    assert values["valve_position"] == "cold"
+    assert values["pod_reader_state"] == "without_code"

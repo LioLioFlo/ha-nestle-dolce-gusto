@@ -23,8 +23,14 @@ CHAR_PROGRESS: Final = _uuid("0204")
 CHAR_ACTION_REQUEST: Final = _uuid("0301")
 CHAR_ACTION_RESPONSE: Final = _uuid("0302")
 CHAR_HMI: Final = _uuid("0303")
+CHAR_MONITORING: Final = _uuid("0304")
 CHAR_COUNTERS: Final = _uuid("0305")
 CHAR_EXTRACTION_LOG: Final = _uuid("0306")
+CHAR_WIFI: Final = "82f21932-f300-4e71-b5f5-714578020395"
+CHAR_WIFI_MAC: Final = "82f21935-f300-4e71-b5f5-714578020395"
+CHAR_UPDATE: Final = "167e312a-a9ff-11e9-a2a3-2a2ae2dbcce4"
+CHAR_FIRMWARE: Final = "00002a26-0000-1000-8000-00805f9b34fb"
+CHAR_SOFTWARE: Final = "00002a28-0000-1000-8000-00805f9b34fb"
 
 PAIRING_ENABLED: Final = 2
 NO_CAPSULE_CODES: Final = (0, 0xFFFF)
@@ -38,8 +44,11 @@ class Action(IntEnum):
     START_DESCALING = 3
     STOP = 4
     SET_ACTIVE_STANDBY = 8
+    SET_MONITORING = 9
+    READ_POD_RECIPE = 10
     IDENTIFY_CAPSULE = 12
     READ_CAPSULE = 13
+    READ_POUCH_RECIPE = 17
     NEEDLE_SERVICE = 19
 
 
@@ -71,6 +80,10 @@ STATES: Final[dict[int, str]] = {
     17: "ready",
     18: "cleaning",
 }
+# These answer with data instead of OK.
+DATA_ACTIONS: Final = frozenset(
+    {Action.READ_POD_RECIPE, Action.IDENTIFY_CAPSULE, Action.READ_POUCH_RECIPE}
+)
 BUSY_STATES: Final = frozenset(
     {"hot_water", "rinsing", "descaling", "brewing", "cleaning"}
 )
@@ -124,6 +137,62 @@ COUNTERS: Final = (
 )
 
 
+LED_COLORS: Final = (
+    "red",
+    "green",
+    "blue",
+    "white",
+    "yellow",
+    "pink",
+    "orange",
+    "turquoise",
+    "off",
+)
+LED_MODES: Final = (
+    "off",
+    "fixed",
+    "blinking_slow",
+    "blinking_fast",
+    "pulsing",
+    "timed_blink_slow",
+    "timed_blink_fast",
+)
+WIFI_STATES: Final[dict[int, str]] = {
+    0: "not_configured",
+    1: "not_connected",
+    2: "connecting",
+    3: "connected",
+    4: "wps_ongoing",
+    16: "connection_failed",
+    17: "server_not_reachable",
+    24: "mqtt_not_set",
+}
+UPDATE_STATES: Final = ("up_to_date", "available", "in_progress")
+VALVE_POSITIONS: Final = ("hot", "cold", "middle")
+READER_STATES: Final = (
+    "no_code",
+    "code_read",
+    "invalid_code",
+    "bad_quality",
+    "module_error",
+    "without_code",
+)
+# Name and offset of the 2-byte values. Temperatures are in tenths of a degree.
+MONITORING_VALUES: Final[dict[str, int]] = {
+    "target_temperature": 4,
+    "heater_temperature": 6,
+    "flow": 8,
+    "pump": 10,
+    "volume": 12,
+    "pod_unit_position": 14,
+    "pod_motor_current": 16,
+    "pod_max_current_lever": 18,
+    "pod_max_current_plate": 20,
+    "pouch_unit_position": 23,
+    "pouch_motor_current": 25,
+}
+
+
 @dataclass(slots=True)
 class NeoData:
     """One complete reading of the machine."""
@@ -136,6 +205,21 @@ class NeoData:
     active_standby: bool | None = None
     counters: dict[str, int] = field(default_factory=dict)
     capsule_code: int | None = None
+    led_color: str | None = None
+    led_mode: str | None = None
+    connectivity_led: str | None = None
+    wifi_state: str | None = None
+    wifi_ssid: str | None = None
+    wifi_ip: str | None = None
+    wifi_mac: str | None = None
+    update: str | None = None
+    firmware: str | None = None
+    software: str | None = None
+    # Left out of comparisons: values that never settle would look like activity
+    # and keep the machine awake.
+    monitoring: dict[str, float | str | None] = field(
+        default_factory=dict, compare=False
+    )
 
 
 def _u16(data: bytes, offset: int = 0) -> int | None:
@@ -144,8 +228,14 @@ def _u16(data: bytes, offset: int = 0) -> int | None:
     return int.from_bytes(data[offset : offset + 2], "little")
 
 
-def parse_serial(data: bytes) -> str | None:
-    """Decode the serial number."""
+def _name(names: tuple[str, ...], data: bytes, offset: int) -> str | None:
+    if len(data) <= offset or data[offset] >= len(names):
+        return None
+    return names[data[offset]]
+
+
+def parse_text(data: bytes) -> str | None:
+    """Decode a zero-terminated text."""
     return data.split(b"\0", 1)[0].decode("ascii", "ignore").strip() or None
 
 
@@ -177,6 +267,49 @@ def parse_progress(data: bytes) -> int | None:
 def parse_active_standby(data: bytes) -> bool | None:
     """Decode the active standby setting (last byte of the HMI status)."""
     return data[3] == 1 if len(data) >= 4 else None
+
+
+def parse_leds(data: bytes) -> tuple[str | None, str | None, str | None]:
+    """Decode the button LED colour and mode, and the connectivity LED mode."""
+    return (
+        _name(LED_COLORS, data, 0),
+        _name(LED_MODES, data, 1),
+        _name(LED_MODES, data, 2),
+    )
+
+
+def parse_wifi(data: bytes) -> tuple[str | None, str | None, str | None]:
+    """Decode the Wi-Fi state, network name and IPv4 address."""
+    if len(data) < 28:
+        return None, None, None
+    address = ".".join(map(str, data[22:26])) if any(data[22:26]) else None
+    ssid = data[28:60].split(b"\0", 1)[0].decode("utf-8", "ignore").strip()
+    return WIFI_STATES.get(_u16(data, 26)), ssid or None, address
+
+
+def parse_mac(data: bytes) -> str | None:
+    """Decode the Wi-Fi MAC address."""
+    return data[:6].hex(":") if len(data) >= 6 else None
+
+
+def parse_update(data: bytes) -> str | None:
+    """Decode the firmware update status."""
+    return _name(UPDATE_STATES, data, 0)
+
+
+def parse_monitoring(data: bytes) -> dict[str, float | str | None]:
+    """Decode the live measurements, only filled in monitoring mode."""
+    if len(data) < 29:
+        return {}
+    values: dict[str, float | str | None] = {
+        name: _u16(data, offset) for name, offset in MONITORING_VALUES.items()
+    }
+    for name in ("target_temperature", "heater_temperature"):
+        values[name] = _u16(data, MONITORING_VALUES[name]) / 10
+    values["valve_position"] = _name(VALVE_POSITIONS, data, 22)
+    values["pod_reader_state"] = _name(READER_STATES, data, 27)
+    values["pouch_reader_state"] = _name(READER_STATES, data, 28)
+    return values
 
 
 def parse_counters(data: bytes) -> dict[str, int]:

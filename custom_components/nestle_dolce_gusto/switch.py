@@ -1,4 +1,4 @@
-"""Switch for the Dolce Gusto NEO, disabled by default like every control."""
+"""Switches for the Dolce Gusto NEO, disabled by default like every control."""
 
 from typing import Any
 
@@ -19,6 +19,12 @@ ACTIVE_STANDBY = SwitchEntityDescription(
     entity_category=EntityCategory.CONFIG,
     entity_registry_enabled_default=False,
 )
+MONITORING = SwitchEntityDescription(
+    key="monitoring",
+    translation_key="monitoring",
+    entity_category=EntityCategory.DIAGNOSTIC,
+    entity_registry_enabled_default=False,
+)
 
 
 async def async_setup_entry(
@@ -26,8 +32,13 @@ async def async_setup_entry(
     entry: NeoConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the switch."""
-    async_add_entities([NeoStandbySwitch(entry.runtime_data, ACTIVE_STANDBY)])
+    """Set up the switches."""
+    async_add_entities(
+        [
+            NeoStandbySwitch(entry.runtime_data, ACTIVE_STANDBY),
+            NeoMonitoringSwitch(entry.runtime_data, MONITORING),
+        ]
+    )
 
 
 class NeoStandbySwitch(NeoEntity, SwitchEntity):
@@ -46,3 +57,22 @@ class NeoStandbySwitch(NeoEntity, SwitchEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Disable active standby."""
         await self.coordinator.async_send(Action.SET_ACTIVE_STANDBY, b"\x00")
+
+
+class NeoMonitoringSwitch(NeoEntity, SwitchEntity):
+    """Monitoring mode. The machine does not report whether it is on."""
+
+    _attr_assumed_state = True
+    _attr_is_on: bool | None = None
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Ask the machine for live measurements."""
+        await self.coordinator.async_send(Action.SET_MONITORING, b"\x01")
+        self._attr_is_on = True
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Stop the live measurements."""
+        await self.coordinator.async_send(Action.SET_MONITORING, b"\x00")
+        self._attr_is_on = False
+        self.async_write_ha_state()

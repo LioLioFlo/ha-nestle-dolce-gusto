@@ -92,8 +92,8 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
             self._idle_interval = min(self._idle_interval * 2, MAX_IDLE_INTERVAL)
         return data
 
-    async def async_send(self, action: Action, parameters: bytes = b"") -> None:
-        """Send an action chosen by the user, then read the machine again."""
+    async def async_send(self, action: Action, parameters: bytes = b"") -> bytes:
+        """Send an action chosen by the user, read again, return the response."""
         device = bluetooth.async_ble_device_from_address(
             self.hass, self.address, connectable=True
         )
@@ -121,6 +121,7 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
         if action is Action.IDENTIFY_CAPSULE:
             self.identified = parse_identified_capsules(response)
         await self.async_refresh()
+        return response
 
     @callback
     def async_start(self) -> None:

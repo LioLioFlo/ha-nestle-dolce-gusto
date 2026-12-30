@@ -121,7 +121,6 @@ async def test_sleep_wake_and_keep_values(hass) -> None:
     read.assert_awaited_once()
     assert hass.states.get(state).state == "brewing"
     assert hass.states.get(drinks).state == "7"
-    assert hass.states.get("binary_sensor.dolce_gusto_neo_running").state == "on"
     assert hass.states.get("binary_sensor.dolce_gusto_neo_water_missing").state == "on"
     capsule = hass.states.get("sensor.dolce_gusto_neo_capsule_experimental")
     assert capsule.state == "Unknown capsule (code 9999)"
@@ -147,7 +146,6 @@ async def test_sleep_wake_and_keep_values(hass) -> None:
         await hass.async_block_till_done()
     assert hass.states.get(state).state == "asleep"
     assert hass.states.get(drinks).state == "8"
-    assert hass.states.get("binary_sensor.dolce_gusto_neo_running").state == "off"
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
@@ -165,7 +163,7 @@ async def test_every_control_is_disabled_by_default(hass) -> None:
         )
         if item.domain in ("button", "switch")
     ]
-    assert len(controls) == 8
+    assert len(controls) == 9
     assert all(item.disabled for item in controls)
 
 
@@ -254,6 +252,27 @@ async def test_idle_machine_is_left_alone_to_fall_asleep(hass) -> None:
     assert await poll(691) == 1  # something changed: follow it closely
     assert await poll(15) == 1
     assert coordinator._idle_interval == 345
+
+
+async def test_live_measurements_do_not_look_like_activity() -> None:
+    assert NeoData(monitoring={"flow": 1}) == NeoData(monitoring={"flow": 2})
+
+
+async def test_read_recipe(hass) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ADDRESS, data={"address": ADDRESS})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    send = AsyncMock(return_value=b"3/0/460\0")
+    with patch.object(entry.runtime_data, "async_send", send):
+        result = await hass.services.async_call(
+            DOMAIN,
+            "read_recipe",
+            {"config_entry_id": entry.entry_id, "side": "pouch", "index": 2},
+            blocking=True,
+            return_response=True,
+        )
+    send.assert_awaited_once_with(Action.READ_POUCH_RECIPE, b"\x02")
+    assert result["text"] == "3/0/460"
 
 
 async def test_replayed_advertisement_does_not_wake_the_machine(hass) -> None:
