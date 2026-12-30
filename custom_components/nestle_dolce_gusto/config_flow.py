@@ -6,11 +6,17 @@ from typing import Any
 import probatio
 from homeassistant.components import bluetooth
 from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.const import CONF_ADDRESS
+from homeassistant.core import callback
 
 from .client import NeoError, NeoPairingError, async_read
-from .const import CONF_SERIAL, DOMAIN
+from .const import CONF_SENSITIVE, CONF_SERIAL, DOMAIN
 from .protocol import SERVICE_UUID
 
 _LOGGER = logging.getLogger(__name__)
@@ -28,6 +34,12 @@ class NeoConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         """Initialize the flow."""
         self._address = ""
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        """Return the options flow."""
+        return NeoOptionsFlow()
 
     async def async_step_bluetooth(
         self, discovery_info: BluetoothServiceInfoBleak
@@ -93,4 +105,22 @@ class NeoConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="confirm",
             description_placeholders={"name": _title(self._address)},
             errors=errors,
+        )
+
+
+class NeoOptionsFlow(OptionsFlow):
+    """Allow or block the sensitive actions."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show the only option."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        allowed = self.config_entry.options.get(CONF_SENSITIVE, False)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=probatio.Schema(
+                {probatio.Required(CONF_SENSITIVE, default=allowed): bool}
+            ),
         )

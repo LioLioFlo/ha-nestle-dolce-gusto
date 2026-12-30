@@ -7,9 +7,11 @@ from bleak.exc import BleakError
 
 from custom_components.nestle_dolce_gusto import protocol as p
 from custom_components.nestle_dolce_gusto.client import (
+    NeoError,
     NeoPairingError,
     NeoRejectedError,
     NeoStateError,
+    async_connect_wifi,
     async_read,
     async_send,
 )
@@ -105,3 +107,18 @@ def test_identified_capsules() -> None:
     assert p.parse_identified_capsules(b"006D0000") == (109, None)
     assert p.parse_identified_capsules(b"006EFFFF") == (110, None)
     assert p.parse_identified_capsules(b"KO") == (None, None)
+
+
+async def test_wifi_is_only_changed_for_a_visible_network() -> None:
+    scan = b"\x01" + b"\x04\x13" + b"Home".ljust(32, b"\0") + bytes(340)
+    client = _control_client(17, scan)
+    with _patch(client), pytest.raises(NeoError):
+        await async_connect_wifi(MagicMock(), "Other", "test")
+    assert client.write_gatt_char.await_count == 1
+    client = _control_client(17, scan)
+    with _patch(client):
+        await async_connect_wifi(MagicMock(), "Home", "test")
+    assert client.write_gatt_char.await_args.args == (
+        p.CHAR_WIFI_SETUP,
+        p.wifi_setup(4, "test"),
+    )

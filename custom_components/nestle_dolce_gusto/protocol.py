@@ -15,6 +15,7 @@ def _uuid(short: str) -> str:
 
 SERVICE_UUID: Final = _uuid("0100")
 CHAR_SERIAL: Final = _uuid("0101")
+CHAR_CLOCK: Final = _uuid("0102")
 CHAR_PAIRING_STATUS: Final = _uuid("0103")
 CHAR_STATE: Final = _uuid("0201")
 CHAR_ERROR: Final = _uuid("0202")
@@ -26,13 +27,23 @@ CHAR_HMI: Final = _uuid("0303")
 CHAR_MONITORING: Final = _uuid("0304")
 CHAR_COUNTERS: Final = _uuid("0305")
 CHAR_EXTRACTION_LOG: Final = _uuid("0306")
+CHAR_EVENT_LOG: Final = _uuid("0307")
 CHAR_WIFI: Final = "82f21932-f300-4e71-b5f5-714578020395"
+CHAR_WIFI_SETUP: Final = "82f21931-f300-4e71-b5f5-714578020395"
+CHAR_WIFI_SCAN: Final = "82f21933-f300-4e71-b5f5-714578020395"
+CHAR_WIFI_NETWORKS: Final = "82f21934-f300-4e71-b5f5-714578020395"
+CHAR_WIFI_MARKET: Final = "82f21936-f300-4e71-b5f5-714578020395"
 CHAR_WIFI_MAC: Final = "82f21935-f300-4e71-b5f5-714578020395"
+CHAR_UPDATE_COMMAND: Final = "167e3129-a9ff-11e9-a2a3-2a2ae2dbcce4"
 CHAR_UPDATE: Final = "167e312a-a9ff-11e9-a2a3-2a2ae2dbcce4"
 CHAR_FIRMWARE: Final = "00002a26-0000-1000-8000-00805f9b34fb"
 CHAR_SOFTWARE: Final = "00002a28-0000-1000-8000-00805f9b34fb"
 
 PAIRING_ENABLED: Final = 2
+UPDATE_CHECK: Final = b"\x00"
+UPDATE_START: Final = b"\x01"
+LOG_NEXT: Final = b"\x0a"
+FACTORY_RESET_CODE: Final = b"\xc7\x04"
 NO_CAPSULE_CODES: Final = (0, 0xFFFF)
 
 
@@ -43,13 +54,18 @@ class Action(IntEnum):
     START_RINSING = 2
     START_DESCALING = 3
     STOP = 4
+    SET_DESCALING_THRESHOLD = 5
+    RESET_POD_RECIPE = 7
     SET_ACTIVE_STANDBY = 8
     SET_MONITORING = 9
     READ_POD_RECIPE = 10
     IDENTIFY_CAPSULE = 12
     READ_CAPSULE = 13
+    RESET_POUCH_RECIPE = 15
     READ_POUCH_RECIPE = 17
+    SET_POUCH_DESCALING_THRESHOLD = 18
     NEEDLE_SERVICE = 19
+    FACTORY_RESET = 250
 
 
 # The official app only sends these actions in this state.
@@ -215,6 +231,9 @@ class NeoData:
     update: str | None = None
     firmware: str | None = None
     software: str | None = None
+    market: str | None = None
+    # Seconds since 1970, but in local time.
+    clock: int | None = field(default=None, compare=False)
     # Left out of comparisons: values that never settle would look like activity
     # and keep the machine awake.
     monitoring: dict[str, float | str | None] = field(
@@ -290,6 +309,35 @@ def parse_wifi(data: bytes) -> tuple[str | None, str | None, str | None]:
 def parse_mac(data: bytes) -> str | None:
     """Decode the Wi-Fi MAC address."""
     return data[:6].hex(":") if len(data) >= 6 else None
+
+
+def parse_clock(data: bytes) -> int | None:
+    """Decode the clock: seconds since 1970, in local time."""
+    return int.from_bytes(data[:4], "little") or None if len(data) >= 4 else None
+
+
+def parse_networks(data: bytes) -> dict[str, int]:
+    """Decode the Wi-Fi networks the machine sees: name to connection index."""
+    networks: dict[str, int] = {}
+    for start in range(1, len(data) - 33, 34):
+        entry = data[start : start + 34]
+        name = entry[2:].split(b"\0", 1)[0].decode("utf-8", "ignore").strip()
+        if name:
+            networks.setdefault(name, entry[0])
+    return networks
+
+
+def wifi_setup(index: int, password: str) -> bytes:
+    """Build the message that joins a scanned network with DHCP."""
+    key = password.encode()
+    if len(key) > 63:
+        raise ValueError("The Wi-Fi password is too long")
+    frame = bytearray(119)
+    frame[0] = index
+    # Security type "unknown": the machine knows it from the scan.
+    frame[85] = 255
+    frame[21 : 21 + len(key)] = key
+    return bytes(frame)
 
 
 def parse_update(data: bytes) -> str | None:

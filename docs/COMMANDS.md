@@ -23,14 +23,27 @@ The commands come from studying the official app. The last column says which one
 
 **Stop is not an emergency stop.** It goes through Bluetooth and may take several seconds. Use the machine's own button.
 
-## Known, but without any control
+## Settings and maintenance
+
+None of these was tried on a real machine. The buttons and numbers are disabled by default. The actions marked "blocked" need *Allow sensitive actions* in the options of the integration.
+
+| Control | Sent | What can happen |
+| --- | --- | --- |
+| Descaling thresholds (2 numbers) | 5, 18 | Could hide a real need for descaling. The machine cannot tell the current value, so it cannot be put back |
+| Set the clock (button) | clock channel | Sets the local time |
+| Check for a firmware update (button) | update channel | Asks Nestlé's server through the machine |
+| Start the firmware update (button) | update channel | Cannot be undone; a new firmware could break this integration |
+| Factory reset (button) | 250 | Erases the machine's settings and probably its pairings |
+| `reset_recipe` action, blocked | 7, 15 | Erases the stored recipe of one capsule |
+| `read_log` action, blocked with *next* | log channels | Moving forward could make the official app miss an entry |
+| `connect_wifi` action, blocked | Wi-Fi channel | A mistake cuts the machine off from the official app |
+
+## Known, but not possible or not understood
 
 | Function | Id | Why |
 | --- | --- | --- |
-| Change a recipe | 6 | Needs a signature made by Nestlé's servers |
-| Factory reset | not published | Erases the machine's settings |
-| Unit calibration | 14 | Factory or repair function |
-| Descaling thresholds | 5, 18 | Could hide a real need for descaling; the current value cannot be read back |
-| Reset a stored recipe | 7, 15 | Cannot be undone; takes a capsule code |
-| Read a recipe by capsule | 11, 16 | Listed in the app but never used by it: format unknown |
-| Wi-Fi, clock, account token, firmware update, technician modes | other channels | Could cut the machine off from the official app or damage it |
+| Send a personalised recipe | 6 | Needs a signature made by Nestlé's servers |
+| Technician modes | other channel | Need a secret code that the machine checks |
+| Unit calibration, read a recipe by capsule | 14, 11, 16 | Named in the app but never sent by it: format unknown |
+| Factory test commands | other channel | Format unknown |
+| Account token and cloud region | other channels | Values issued by Nestlé, tied to the account; the region is only shown |

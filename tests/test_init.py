@@ -12,7 +12,7 @@ from homeassistant.components.bluetooth import (
 )
 from homeassistant.config_entries import SOURCE_BLUETOOTH, SOURCE_USER, ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
@@ -162,9 +162,9 @@ async def test_every_control_is_disabled_by_default(hass) -> None:
         for item in er.async_entries_for_config_entry(
             er.async_get(hass), entry.entry_id
         )
-        if item.domain in ("button", "switch")
+        if item.domain in ("button", "number", "switch")
     ]
-    assert len(controls) == 9
+    assert len(controls) == 15
     assert all(item.disabled for item in controls)
 
 
@@ -306,6 +306,42 @@ async def test_read_recipe(hass) -> None:
         )
     send.assert_awaited_once_with(Action.READ_POUCH_RECIPE, b"\x02")
     assert result["text"] == "3/0/460"
+
+
+async def test_sensitive_actions_are_blocked_until_allowed(hass) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ADDRESS, data={"address": ADDRESS})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    machine = {"config_entry_id": entry.entry_id}
+    calls = (
+        ("reset_recipe", {"side": "pod", "capsule_code": 110}, False),
+        ("read_log", {"log": "events", "next": True}, True),
+        ("connect_wifi", {"ssid": "Home", "password": "test"}, False),
+    )
+    send = AsyncMock(return_value=b"OK")
+    command = AsyncMock(return_value=b"\x01")
+    with (
+        patch.object(entry.runtime_data, "async_send", send),
+        patch.object(entry.runtime_data, "async_command", command),
+    ):
+        for name, data, response in calls:
+            with pytest.raises(ServiceValidationError):
+                await hass.services.async_call(
+                    DOMAIN, name, machine | data, True, return_response=response
+                )
+        send.assert_not_called()
+        command.assert_not_called()
+
+        flow = await hass.config_entries.options.async_init(entry.entry_id)
+        await hass.config_entries.options.async_configure(
+            flow["flow_id"], {"allow_sensitive_actions": True}
+        )
+        for name, data, response in calls:
+            await hass.services.async_call(
+                DOMAIN, name, machine | data, True, return_response=response
+            )
+    send.assert_awaited_once_with(Action.RESET_POD_RECIPE, b"\x00\x6e")
+    assert command.await_count == 2
 
 
 async def test_replayed_advertisement_does_not_wake_the_machine(hass) -> None:

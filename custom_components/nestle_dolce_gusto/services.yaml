@@ -22,3 +22,62 @@ read_recipe:
           min: 0
           max: 255
           mode: box
+reset_recipe:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: nestle_dolce_gusto
+    side:
+      required: true
+      default: pod
+      selector:
+        select:
+          translation_key: side
+          options:
+            - pod
+            - pouch
+    capsule_code:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 32767
+          mode: box
+read_log:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: nestle_dolce_gusto
+    log:
+      required: true
+      default: extractions
+      selector:
+        select:
+          translation_key: log
+          options:
+            - extractions
+            - events
+    next:
+      default: false
+      selector:
+        boolean:
+connect_wifi:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: nestle_dolce_gusto
+    ssid:
+      required: true
+      selector:
+        text:
+    password:
+      required: true
+      selector:
+        text:
+          type: password

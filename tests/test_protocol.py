@@ -50,3 +50,15 @@ def test_device_details() -> None:
     assert values["heater_temperature"] == 92.5
     assert values["valve_position"] == "cold"
     assert values["pod_reader_state"] == "without_code"
+    assert p.parse_clock(b"\x01\x00\x00\x00") == 1
+    assert p.parse_clock(b"") is None
+
+
+def test_wifi_setup() -> None:
+    scan = b"\x01" + b"\x04\x13" + b"Home".ljust(32, b"\0") + bytes(340)
+    assert p.parse_networks(scan) == {"Home": 4}
+    frame = p.wifi_setup(4, "secret")
+    assert len(frame) == 119
+    assert frame[0] == 4
+    assert frame[21:28] == b"secret\0"
+    assert frame[85] == 255

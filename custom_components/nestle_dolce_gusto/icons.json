@@ -21,6 +21,18 @@
       },
       "identify_capsule": {
         "default": "mdi:magnify"
+      },
+      "set_clock": {
+        "default": "mdi:clock-edit"
+      },
+      "check_update": {
+        "default": "mdi:update"
+      },
+      "start_update": {
+        "default": "mdi:package-down"
+      },
+      "factory_reset": {
+        "default": "mdi:restore-alert"
       }
     },
     "sensor": {
@@ -44,11 +56,28 @@
       "monitoring": {
         "default": "mdi:chart-line"
       }
+    },
+    "number": {
+      "descaling_threshold": {
+        "default": "mdi:shimmer"
+      },
+      "pouch_descaling_threshold": {
+        "default": "mdi:shimmer"
+      }
     }
   },
   "services": {
     "read_recipe": {
       "service": "mdi:book-open-variant"
+    },
+    "reset_recipe": {
+      "service": "mdi:book-remove"
+    },
+    "read_log": {
+      "service": "mdi:text-box-search"
+    },
+    "connect_wifi": {
+      "service": "mdi:wifi-cog"
     }
   }
 }

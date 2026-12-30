@@ -27,10 +27,12 @@ Other services:
 | --- | --- |
 | `82f21932-f300-4e71-b5f5-714578020395` | Wi-Fi: BSSID, DNS 1 and 2, gateway, mask, IPv4 address, state u16, network name (32 bytes) |
 | `82f21935-f300-4e71-b5f5-714578020395` | Wi-Fi MAC address |
+| `82f21936-f300-4e71-b5f5-714578020395` | Cloud region, 2 letters |
+| `167e3129-a9ff-11e9-a2a3-2a2ae2dbcce4` | Update command: 0 check, 1 start |
 | `167e312a-a9ff-11e9-a2a3-2a2ae2dbcce4` | Firmware update: 0 up to date, 1 available, 2 in progress |
 | `2a26`, `2a28` | Firmware and software versions, text |
 
-Not shown by the integration: the clock (`0102`), whose byte order differs between the app and an observation, and the event log (`0307`), which needs a write to move forward.
+The clock (`0102`) counts seconds since 1970 in local time, u32. The event log (`0307`) and the extraction log move forward when `0a` is written to them.
 
 Names for each value are in [`protocol.py`](../custom_components/nestle_dolce_gusto/protocol.py).
 
@@ -44,7 +46,7 @@ On later connections, encrypt the link with the stored key and do not write to `
 
 ## Extraction log
 
-It read as all zeros in the only test so far. Moving to the next entry requires a write, which might remove data the official app needs, so the integration never does it.
+It read as all zeros in the only test so far. Moving to the next entry requires a write, which might remove data the official app needs, so the integration only does it on request.
 
 ## Actions
 

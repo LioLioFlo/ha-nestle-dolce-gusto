@@ -254,6 +254,12 @@
       },
       "pouch_motor_current": {
         "name": "Courant moteur lait"
+      },
+      "clock": {
+        "name": "Horloge"
+      },
+      "market": {
+        "name": "Région du cloud"
       }
     },
     "binary_sensor": {
@@ -309,6 +315,18 @@
       },
       "identify_capsule": {
         "name": "Identifier la capsule"
+      },
+      "set_clock": {
+        "name": "Régler l'heure"
+      },
+      "check_update": {
+        "name": "Chercher une mise à jour"
+      },
+      "start_update": {
+        "name": "Lancer la mise à jour"
+      },
+      "factory_reset": {
+        "name": "Réinitialisation d'usine"
       }
     },
     "switch": {
@@ -317,6 +335,14 @@
       },
       "monitoring": {
         "name": "Mode mesures en direct"
+      }
+    },
+    "number": {
+      "descaling_threshold": {
+        "name": "Seuil de détartrage côté capsule"
+      },
+      "pouch_descaling_threshold": {
+        "name": "Seuil de détartrage côté lait"
       }
     }
   },
@@ -332,6 +358,9 @@
     },
     "command_failed": {
       "message": "Pas de confirmation de la machine : {error}. L'action a peut-être démarré, vérifiez avant de réessayer."
+    },
+    "sensitive_blocked": {
+      "message": "Cette action est bloquée. Autorisez d'abord les actions sensibles dans les options de l'intégration."
     }
   },
   "selector": {
@@ -339,6 +368,12 @@
       "options": {
         "pod": "Capsule de café",
         "pouch": "Capsule de lait"
+      }
+    },
+    "log": {
+      "options": {
+        "extractions": "Préparations",
+        "events": "Événements"
       }
     }
   },
@@ -358,6 +393,73 @@
         "index": {
           "name": "Position",
           "description": "Position dans la mémoire de la machine, à partir de 0."
+        }
+      }
+    },
+    "reset_recipe": {
+      "name": "Effacer une recette enregistrée",
+      "description": "Remet la recette d'une capsule à sa valeur d'origine. Irréversible. Demande d'autoriser les actions sensibles.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Machine",
+          "description": "Machine concernée."
+        },
+        "side": {
+          "name": "Côté",
+          "description": "Capsule de café ou de lait."
+        },
+        "capsule_code": {
+          "name": "Code de la capsule",
+          "description": "Visible dans les attributs du capteur Capsule."
+        }
+      }
+    },
+    "read_log": {
+      "name": "Lire un journal",
+      "description": "Renvoie l'entrée brute en cours d'un journal.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Machine",
+          "description": "Machine concernée."
+        },
+        "log": {
+          "name": "Journal",
+          "description": "Journal à lire."
+        },
+        "next": {
+          "name": "Entrée suivante",
+          "description": "Avance d'abord d'une entrée. L'appli officielle risque alors de manquer la précédente. Demande d'autoriser les actions sensibles."
+        }
+      }
+    },
+    "connect_wifi": {
+      "name": "Changer de réseau Wi-Fi",
+      "description": "Connecte la machine à un autre réseau. Une erreur la coupe de l'appli officielle. Demande d'autoriser les actions sensibles.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Machine",
+          "description": "Machine concernée."
+        },
+        "ssid": {
+          "name": "Nom du réseau",
+          "description": "Nom exact, vu par la machine."
+        },
+        "password": {
+          "name": "Mot de passe",
+          "description": "Envoyé à la machine par Bluetooth chiffré."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "description": "Certaines actions sont irréversibles : effacer une recette enregistrée, passer à l'entrée suivante d'un journal, changer de réseau Wi-Fi.",
+        "data": {
+          "allow_sensitive_actions": "Autoriser les actions sensibles"
+        },
+        "data_description": {
+          "allow_sensitive_actions": "À laisser désactivé tant que vous n'en avez pas besoin."
         }
       }
     }

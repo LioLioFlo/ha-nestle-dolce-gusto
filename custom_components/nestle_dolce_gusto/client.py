@@ -1,11 +1,13 @@
 """Bluetooth client for the Dolce Gusto NEO.
 
-Reading never writes to the machine. Two functions do: _new_pairing, during the
-initial setup, and async_send, when the user operates a control or to ask which
-capsule was just read.
+Reading never writes to the machine. Writes only happen in _new_pairing, during the
+initial setup, and in the functions behind the controls and actions. async_send is
+also used once after each capsule reading, to ask which capsule it was.
 """
 
 import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from bleak import BleakClient
 from bleak.backends.device import BLEDevice
@@ -15,7 +17,7 @@ from bleak_retry_connector import establish_connection
 from . import protocol as p
 from .protocol import REQUIRED_STATE, Action, NeoData
 
-RESPONSE_TIMEOUT = 10
+RESPONSE_TIMEOUT = 15
 
 
 class NeoError(Exception):
@@ -34,6 +36,38 @@ class NeoRejectedError(NeoError):
     """The machine refused the action."""
 
 
+@asynccontextmanager
+async def _session(device: BLEDevice) -> AsyncIterator[BleakClient]:
+    """Connect to a paired machine, then always disconnect."""
+    try:
+        client = await _connect(device)
+        try:
+            await client.pair()
+            yield client
+        finally:
+            await client.disconnect()
+    except NotImplementedError as err:
+        raise NeoPairingError("The Bluetooth adapter does not support pairing") from err
+    except (BleakError, TimeoutError) as err:
+        raise NeoError(str(err) or type(err).__name__) from err
+
+
+async def _exchange(
+    client: BleakClient, request: str, data: bytes, answer: str
+) -> bytes:
+    """Write once and return the first notification that follows."""
+    response: asyncio.Future[bytes] = asyncio.get_running_loop().create_future()
+
+    def _received(_: object, value: bytearray) -> None:
+        if not response.done():
+            response.set_result(bytes(value))
+
+    await client.start_notify(answer, _received)
+    await client.write_gatt_char(request, data, response=True)
+    async with asyncio.timeout(RESPONSE_TIMEOUT):
+        return await response
+
+
 async def async_send(
     device: BLEDevice, action: Action, parameters: bytes = b""
 ) -> bytes:
@@ -41,37 +75,49 @@ async def async_send(
 
     An action is never sent twice, even when the response is lost.
     """
-    try:
-        client = await _connect(device)
-        try:
-            await client.pair()
-            if required := REQUIRED_STATE.get(action):
-                state = p.parse_state(bytes(await client.read_gatt_char(p.CHAR_STATE)))
-                if state != required:
-                    raise NeoStateError(f"The machine is not in the {required} state")
-            response: asyncio.Future[bytes] = asyncio.get_running_loop().create_future()
-
-            def _received(_: object, data: bytearray) -> None:
-                if not response.done():
-                    response.set_result(bytes(data))
-
-            await client.start_notify(p.CHAR_ACTION_RESPONSE, _received)
-            await client.write_gatt_char(
-                p.CHAR_ACTION_REQUEST, bytes([action]) + parameters, response=True
-            )
-            async with asyncio.timeout(RESPONSE_TIMEOUT):
-                result = await response
-        finally:
-            await client.disconnect()
-    except NotImplementedError as err:
-        raise NeoPairingError("The Bluetooth adapter does not support pairing") from err
-    except (BleakError, TimeoutError) as err:
-        raise NeoError(str(err) or type(err).__name__) from err
+    async with _session(device) as client:
+        if required := REQUIRED_STATE.get(action):
+            state = p.parse_state(bytes(await client.read_gatt_char(p.CHAR_STATE)))
+            if state != required:
+                raise NeoStateError(f"The machine is not in the {required} state")
+        result = await _exchange(
+            client,
+            p.CHAR_ACTION_REQUEST,
+            bytes([action]) + parameters,
+            p.CHAR_ACTION_RESPONSE,
+        )
     if result.startswith(b"PAR") or (
         action not in p.DATA_ACTIONS and not p.is_accepted(result)
     ):
         raise NeoRejectedError(result[:16].hex())
     return result
+
+
+async def async_write(device: BLEDevice, uuid: str, data: bytes) -> None:
+    """Write one value outside the action channel."""
+    async with _session(device) as client:
+        await client.write_gatt_char(uuid, data, response=True)
+
+
+async def async_read_log(device: BLEDevice, uuid: str, *, advance: bool) -> bytes:
+    """Return the current log entry, or the next one."""
+    async with _session(device) as client:
+        if advance:
+            await client.write_gatt_char(uuid, p.LOG_NEXT, response=True)
+        return bytes(await client.read_gatt_char(uuid))
+
+
+async def async_connect_wifi(device: BLEDevice, ssid: str, password: str) -> None:
+    """Let the machine look for a network, then join it."""
+    async with _session(device) as client:
+        networks = p.parse_networks(
+            await _exchange(client, p.CHAR_WIFI_SCAN, b"\0", p.CHAR_WIFI_NETWORKS)
+        )
+        if ssid not in networks:
+            raise NeoError("The machine does not see this Wi-Fi network")
+        await client.write_gatt_char(
+            p.CHAR_WIFI_SETUP, p.wifi_setup(networks[ssid], password), response=True
+        )
 
 
 async def async_read(device: BLEDevice, *, pair: bool = False) -> NeoData:
@@ -154,6 +200,8 @@ async def _read_all(client: BleakClient) -> NeoData:
         wifi_ssid=wifi_ssid,
         wifi_ip=wifi_ip,
         wifi_mac=p.parse_mac(await read_optional(p.CHAR_WIFI_MAC)),
+        market=p.parse_text(await read_optional(p.CHAR_WIFI_MARKET)),
+        clock=p.parse_clock(await read_optional(p.CHAR_CLOCK)),
         update=p.parse_update(await read_optional(p.CHAR_UPDATE)),
         firmware=p.parse_text(await read_optional(p.CHAR_FIRMWARE)),
         software=p.parse_text(await read_optional(p.CHAR_SOFTWARE)),

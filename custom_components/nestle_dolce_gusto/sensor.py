@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -13,6 +14,7 @@ from homeassistant.components.sensor import (
 from homeassistant.const import EntityCategory, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from .capsules import CAPSULES
 from .coordinator import NeoConfigEntry
@@ -41,13 +43,21 @@ ASLEEP = "asleep"
 class NeoSensorDescription(SensorEntityDescription):
     """Sensor description with its value getter."""
 
-    value_fn: Callable[[NeoData], float | str | None]
+    value_fn: Callable[[NeoData], float | str | datetime | None]
 
 
 def _capsule_name(code: int | None) -> str | None:
     if code is None:
         return None
     return CAPSULES.get(code, f"Unknown capsule (code {code})")
+
+
+def _local_time(seconds: int | None) -> datetime | None:
+    if seconds is None:
+        return None
+    return datetime.fromtimestamp(seconds, UTC).replace(
+        tzinfo=dt_util.get_default_time_zone()
+    )
 
 
 STATE = NeoSensorDescription(
@@ -112,6 +122,21 @@ SENSORS = (
         )
         for name in ("wifi_ssid", "wifi_ip", "wifi_mac", "firmware", "software")
     ),
+    NeoSensorDescription(
+        key="market",
+        translation_key="market",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda data: data.market,
+    ),
+    NeoSensorDescription(
+        key="clock",
+        translation_key="clock",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda data: _local_time(data.clock),
+    ),
     # Live measurements: only meaningful while monitoring mode is on.
     *(
         NeoSensorDescription(
@@ -171,7 +196,7 @@ class NeoSensor(NeoEntity, SensorEntity):
     entity_description: NeoSensorDescription
 
     @property
-    def native_value(self) -> float | str | None:
+    def native_value(self) -> float | str | datetime | None:
         """Return the last known value."""
         if self.coordinator.data is None:
             return None
@@ -187,7 +212,7 @@ class NeoStateSensor(NeoSensor):
         return not self.coordinator.awake or self.coordinator.last_update_success
 
     @property
-    def native_value(self) -> float | str | None:
+    def native_value(self) -> float | str | datetime | None:
         """Return the state, or asleep when the machine is not advertising."""
         return super().native_value if self.coordinator.awake else ASLEEP
 

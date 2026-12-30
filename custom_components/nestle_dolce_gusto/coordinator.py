@@ -12,6 +12,7 @@ something changes, then they stop just long enough for it to fall asleep.
 import asyncio
 import logging
 import time
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta
 
 from bleak.backends.device import BLEDevice
@@ -35,6 +36,7 @@ from .client import (
     NeoStateError,
     async_read,
     async_send,
+    async_write,
 )
 from .const import CONF_SERIAL, DOMAIN
 from .protocol import BUSY_STATES, Action, NeoData, parse_identified_capsules
@@ -107,8 +109,8 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
         else:
             self.identified = parse_identified_capsules(response)
 
-    async def async_send(self, action: Action, parameters: bytes = b"") -> bytes:
-        """Send an action chosen by the user, read again, return the response."""
+    async def async_command[T](self, command: Callable[[BLEDevice], Awaitable[T]]) -> T:
+        """Run something the user asked for."""
         device = bluetooth.async_ble_device_from_address(
             self.hass, self.address, connectable=True
         )
@@ -118,7 +120,7 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
             )
         try:
             async with self._lock:
-                response = await async_send(device, action, parameters)
+                result = await command(device)
         except NeoStateError as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="wrong_state"
@@ -133,11 +135,23 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
                 translation_key="command_failed",
                 translation_placeholders={"error": str(err)},
             ) from err
+        return result
+
+    async def async_send(self, action: Action, parameters: bytes = b"") -> bytes:
+        """Send an action chosen by the user and return the response."""
+        response = await self.async_command(
+            lambda device: async_send(device, action, parameters)
+        )
         if action is Action.IDENTIFY_CAPSULE:
             self.identified = parse_identified_capsules(response)
             self._identify = False
         await self.async_refresh()
         return response
+
+    async def async_write(self, uuid: str, data: bytes) -> None:
+        """Write one value chosen by the user."""
+        await self.async_command(lambda device: async_write(device, uuid, data))
+        await self.async_refresh()
 
     @callback
     def async_start(self) -> None:
