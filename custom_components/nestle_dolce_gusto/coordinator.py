@@ -14,6 +14,7 @@ import logging
 import time
 from datetime import datetime, timedelta
 
+from bleak.backends.device import BLEDevice
 from homeassistant.components import bluetooth
 from homeassistant.components.bluetooth import (
     BluetoothCallbackMatcher,
@@ -65,6 +66,7 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
         self.serial: str | None = entry.data.get(CONF_SERIAL)
         self.awake = False
         self.identified: tuple[int | None, int | None] | None = None
+        self._identify = True
         self._last_attempt: float | None = None
         self._active_until = 0.0
         self._idle_interval = IDLE_INTERVAL
@@ -80,10 +82,13 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
         try:
             async with self._lock:
                 data = await async_read(device)
+                if data.state in ("no_capsule", "reading_capsule"):
+                    self.identified = None
+                    self._identify = True
+                elif data.state == "ready" and self._identify:
+                    await self._async_identify(device)
         except NeoError as err:
             raise UpdateFailed(f"Could not read the machine: {err}") from err
-        if data.state == "no_capsule":
-            self.identified = None
         if data != self.data or data.state in BUSY_STATES:
             self._active_until = time.monotonic() + ACTIVE_FOR
             self._idle_interval = IDLE_INTERVAL
@@ -91,6 +96,16 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
             # Still awake after the pause: another machine may need longer.
             self._idle_interval = min(self._idle_interval * 2, MAX_IDLE_INTERVAL)
         return data
+
+    async def _async_identify(self, device: BLEDevice) -> None:
+        """Ask once which capsule was just read. This only returns its code."""
+        self._identify = False
+        try:
+            response = await async_send(device, Action.IDENTIFY_CAPSULE)
+        except NeoError as err:
+            _LOGGER.debug("Could not identify the capsule: %s", err)
+        else:
+            self.identified = parse_identified_capsules(response)
 
     async def async_send(self, action: Action, parameters: bytes = b"") -> bytes:
         """Send an action chosen by the user, read again, return the response."""
@@ -120,6 +135,7 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
             ) from err
         if action is Action.IDENTIFY_CAPSULE:
             self.identified = parse_identified_capsules(response)
+            self._identify = False
         await self.async_refresh()
         return response
 
@@ -153,6 +169,7 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
         elif age >= ASLEEP_AFTER and self.awake:
             self.awake = False
             self.identified = None
+            self._identify = True
             self.async_update_listeners()
 
     @callback

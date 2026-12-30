@@ -1,7 +1,8 @@
 """Bluetooth client for the Dolce Gusto NEO.
 
 Reading never writes to the machine. Two functions do: _new_pairing, during the
-initial setup, and async_send, only when the user operates a control.
+initial setup, and async_send, when the user operates a control or to ask which
+capsule was just read.
 """
 
 import asyncio

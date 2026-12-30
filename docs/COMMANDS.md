@@ -4,7 +4,7 @@
 
 The commands come from studying the official app. The last column says which ones were tried on a real NEO Latte, see the [test plan](TEST_PLAN.md).
 
-**To make a drink:** insert the capsule, place a cup, press *Read capsule*, wait for the *Ready* state (about 15 seconds), then press *Start drink*. Inserting the capsule is not enough.
+**To make a drink:** insert the capsule, place a cup, press *Read capsule*, wait for the *Ready* state (about 15 seconds), then press *Start drink*. Inserting the capsule is not enough. Once a capsule has been read, Home Assistant asks for its code by itself, once, and shows its name; *Identify capsule* only repeats that question.
 
 | Control | Id | Sent only when the machine is | What can happen | Tested |
 | --- | --- | --- | --- | --- |

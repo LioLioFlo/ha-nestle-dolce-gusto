@@ -133,6 +133,7 @@ async def test_sleep_wake_and_keep_values(hass) -> None:
     with (
         patch(f"{COORDINATOR}.bluetooth.async_ble_device_from_address"),
         patch(f"{COORDINATOR}.async_read", later),
+        patch(f"{COORDINATOR}.async_send", AsyncMock(side_effect=NeoError)),
         patch(last_heard, return_value=MagicMock(time=time.monotonic())),
     ):
         async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=16))
@@ -216,6 +217,38 @@ async def test_identified_capsule_is_forgotten_once_removed(hass) -> None:
     ):
         await coordinator.async_refresh()
     assert coordinator.identified is None
+
+
+async def test_capsule_is_identified_once_after_each_reading(hass) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ADDRESS, data={"address": ADDRESS})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+    read = AsyncMock()
+    send = AsyncMock(side_effect=[b"006D0001", NeoError, b"006EFFFF"])
+    with (
+        patch(f"{COORDINATOR}.bluetooth.async_ble_device_from_address"),
+        patch(f"{COORDINATOR}.async_read", read),
+        patch(f"{COORDINATOR}.async_send", send),
+    ):
+        for state, calls, identified in (
+            ("no_capsule", 0, None),
+            ("reading_capsule", 0, None),
+            ("ready", 1, (109, 1)),
+            ("ready", 1, (109, 1)),
+            ("brewing", 1, (109, 1)),
+            ("reading_capsule", 1, None),
+            ("ready", 2, None),  # a failure does not break the reading
+            ("ready", 2, None),
+            ("reading_capsule", 2, None),
+            ("ready", 3, (110, None)),
+        ):
+            read.return_value = NeoData(state=state)
+            await coordinator.async_refresh()
+            assert coordinator.last_update_success
+            assert send.await_count == calls
+            assert coordinator.identified == identified
+    assert all(call.args[1] is Action.IDENTIFY_CAPSULE for call in send.await_args_list)
 
 
 async def test_idle_machine_is_left_alone_to_fall_asleep(hass) -> None:
