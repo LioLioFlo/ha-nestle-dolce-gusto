@@ -161,7 +161,7 @@
       "message": "La machine est en veille ou hors de portée Bluetooth. Réveillez-la et réessayez."
     },
     "wrong_state": {
-      "message": "La machine n'est pas prête pour cette action. Une boisson demande une capsule et l'état « Prête » ; le rinçage et le détartrage demandent de retirer la capsule."
+      "message": "La machine n'est pas prête pour cette action. Pour une boisson, insérez une capsule, appuyez sur « Lire la capsule » et attendez l'état « Prête ». Le rinçage et le détartrage demandent de retirer la capsule."
     },
     "rejected": {
       "message": "La machine a refusé l'action."

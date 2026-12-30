@@ -8,13 +8,13 @@ The commands come from studying the official app. The last column says which one
 
 | Control | Id | Sent only when the machine is | What can happen | Tested |
 | --- | --- | --- | --- | --- |
-| Start drink (button) | 1 | Ready | Pours a hot drink: cup needed | Yes, once |
+| Start drink (button) | 1 | Ready | Pours a hot drink: cup needed | Yes |
 | Start rinsing (button) | 2 | Without capsule | Pours hot water: container needed | No |
 | Start descaling (button) | 3 | Without capsule | Long cycle with descaler: large container needed | No |
 | Stop (button) | 4 | Any state | Stops the current action; liquid may still drip | No |
 | Active standby (switch) | 8 | Any state | Changes a setting | No |
 | Identify capsule (button) | 12 | Any state | Asks for the codes of the inserted capsules, once they were read | Yes, on an Espresso Intense |
-| Read capsule (button) | 13 | Any state | Starts the capsule reader; the machine becomes ready | Yes, once |
+| Read capsule (button) | 13 | Any state | Starts the capsule reader; the machine becomes ready | Yes |
 | Needle cleaning mode (button) | 19 | Any state | Moves parts for maintenance: keep hands away | No |
 
 "Ready" and "without capsule" are the same conditions as in the official app. The state is read just before sending. A command is sent once and never repeated, even if the confirmation is lost: look at the machine before pressing again.

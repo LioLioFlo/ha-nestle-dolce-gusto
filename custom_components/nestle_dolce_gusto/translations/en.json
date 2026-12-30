@@ -161,7 +161,7 @@
       "message": "The machine is asleep or out of Bluetooth range. Wake it and try again."
     },
     "wrong_state": {
-      "message": "The machine is not ready for this action. A drink needs a capsule and the ready state; rinsing and descaling need the capsule removed."
+      "message": "The machine is not ready for this action. For a drink, insert a capsule, press “Read capsule” and wait for the ready state. Rinsing and descaling need the capsule removed."
     },
     "rejected": {
       "message": "The machine refused the action."

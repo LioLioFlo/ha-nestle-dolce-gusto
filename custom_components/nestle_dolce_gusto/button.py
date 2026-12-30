@@ -33,13 +33,13 @@ BUTTONS = tuple(
         action=action,
     )
     for action, category in (
+        (Action.READ_CAPSULE, None),
+        (Action.IDENTIFY_CAPSULE, None),
         (Action.START_BREWING, None),
         (Action.STOP, None),
         (Action.START_RINSING, EntityCategory.CONFIG),
         (Action.START_DESCALING, EntityCategory.CONFIG),
         (Action.NEEDLE_SERVICE, EntityCategory.CONFIG),
-        (Action.READ_CAPSULE, EntityCategory.DIAGNOSTIC),
-        (Action.IDENTIFY_CAPSULE, EntityCategory.DIAGNOSTIC),
     )
 )
 
