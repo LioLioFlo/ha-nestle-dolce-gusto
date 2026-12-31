@@ -55,3 +55,37 @@ See [COMMANDS.md](COMMANDS.md).
 ## Sleep
 
 Measured twice on one NEO Latte: the machine stopped advertising about 5 minutes after the last connection. Connecting every 15 seconds kept it awake for at least 90 minutes.
+
+## Personalised drink (action 6)
+
+Observed once, on a NEO Latte, with a Lungo set to its largest volume and +5 °C.
+
+1. The app reads the one-time code (`0105`).
+2. It asks Nestlé's servers to sign the drink, sending the capsule code, the
+   machine model, the one-time code, and the chosen volume and temperature
+   levels (`0` is the default, for example `-2` to `2` for the volume and
+   `-1` to `1` for the temperature). The servers answer with the recipe and
+   an ECDSA signature.
+3. The app writes to `0301`: `06`, then this text:
+
+   `<run><store> <recipe> <signature>`
+
+   `run` and `store` are `0` or `1`. The signature is `r` then `s`, 64
+   hexadecimal characters each.
+4. The machine answers `OK`, starts the drink, and changes the one-time code,
+   so the same order should not work twice (not tried).
+
+The app sent `10`: run now, do not store. The stored recipe kept its default
+volume and temperature. The effect of `store` has not been observed.
+
+Pod recipe, fields separated by `/`, for the Lungo:
+
+| | Default | Largest, +5 °C |
+|---|---|---|
+| Field 3, volume (unit unknown) | 1161 | 1670 |
+| Field 9, temperature, °C | 78 | 83 |
+| Field 14, capsule code | 111 | 111 |
+
+Fields 11 and 12 of the stored recipe moved slightly after the drink (280 to
+277, 740 to 739): the machine seems to adjust them itself. The app shows the
+two volumes as 120 and 160 ml.

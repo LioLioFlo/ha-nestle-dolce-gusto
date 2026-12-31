@@ -42,7 +42,7 @@ Les canaux à quatre chiffres commençant par 0 sont l'abrégé de `28faXXXX`.
 | 3 | — | `OK` ou `PAR` (refus) | Lance un détartrage | Bouton | Oui | Non |
 | 4 | — | `OK` ou `PAR` (refus) | Arrête l'action en cours | Bouton | Oui | Non |
 | 5 | seuil (2 octets) | `OK` ou `PAR` (refus) | Règle le seuil de détartrage côté capsule | Nombre | Oui | Non |
-| 6 | enregistrer, lancer, recette, signature | `OK` ou `PAR` (refus) | Enregistre ou lance une recette personnalisée | Aucune : signature de Nestlé requise | Non | Non |
+| 6 | lancer, enregistrer, recette, signature | `OK` ou `PAR` (refus) | Enregistre ou lance une recette personnalisée | Aucune : signature de Nestlé requise | Non | Non |
 | 7 | code de la capsule | `OK` ou `PAR` (refus) | Efface une recette capsule enregistrée | Action `reset_recipe` | Oui | Non |
 | 8 | 0 / 1 | `OK` ou `PAR` (refus) | Coupe ou active la veille active | Interrupteur | Oui | Non |
 | 9 | 0 / 1 | `OK` ou `PAR` (refus) | Coupe ou active les mesures en direct | Interrupteur Mode mesures en direct | Oui | Non |

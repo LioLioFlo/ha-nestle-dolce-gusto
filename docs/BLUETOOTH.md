@@ -42,7 +42,7 @@ Four-digit channels starting with 0 are short for `28faXXXX`.
 | 3 | — | `OK` or `PAR` (refused) | Starts a descaling cycle | Button | Yes | No |
 | 4 | — | `OK` or `PAR` (refused) | Stops the current action | Button | Yes | No |
 | 5 | threshold (2 bytes) | `OK` or `PAR` (refused) | Sets the pod descaling threshold | Number | Yes | No |
-| 6 | store, run, recipe, signature | `OK` or `PAR` (refused) | Stores or pours a personalised recipe | None: needs Nestlé's signature | No | No |
+| 6 | run, store, recipe, signature | `OK` or `PAR` (refused) | Stores or pours a personalised recipe | None: needs Nestlé's signature | No | No |
 | 7 | capsule code | `OK` or `PAR` (refused) | Resets a stored pod recipe | `reset_recipe` action | Yes | No |
 | 8 | 0 / 1 | `OK` or `PAR` (refused) | Active standby off or on | Switch | Yes | No |
 | 9 | 0 / 1 | `OK` or `PAR` (refused) | Live measurements off or on | Monitoring switch | Yes | No |
