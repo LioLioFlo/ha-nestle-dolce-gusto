@@ -13,6 +13,7 @@ from homeassistant.components.bluetooth import (
 from homeassistant.config_entries import SOURCE_BLUETOOTH, SOURCE_USER, ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
@@ -51,6 +52,7 @@ DATA = NeoData(
     alerts=frozenset({"no_water"}),
     counters={"pod_drinks": 7},
     capsule_code=9999,
+    firmware="1.2.3",
 )
 FLOW = "custom_components.nestle_dolce_gusto.config_flow"
 COORDINATOR = "custom_components.nestle_dolce_gusto.coordinator"
@@ -121,6 +123,8 @@ async def test_sleep_wake_and_keep_values(hass) -> None:
     read.assert_awaited_once()
     assert hass.states.get(state).state == "brewing"
     assert hass.states.get(drinks).state == "7"
+    (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert device.sw_version == "1.2.3"
     assert hass.states.get("binary_sensor.dolce_gusto_neo_water_missing").state == "on"
     capsule = hass.states.get("sensor.dolce_gusto_neo_capsule_experimental")
     assert capsule.state == "Unknown capsule (code 9999)"

@@ -217,7 +217,7 @@ class NeoData:
     state: str | None = None
     error: str | None = None
     alerts: frozenset[str] | None = None
-    progress: int | None = None
+    progress: float | None = None
     active_standby: bool | None = None
     counters: dict[str, int] = field(default_factory=dict)
     capsule_code: int | None = None
@@ -226,6 +226,7 @@ class NeoData:
     connectivity_led: str | None = None
     wifi_state: str | None = None
     wifi_ssid: str | None = None
+    wifi_details: dict[str, str] = field(default_factory=dict)
     wifi_ip: str | None = None
     wifi_mac: str | None = None
     update: str | None = None
@@ -278,9 +279,14 @@ def parse_alerts(data: bytes) -> frozenset[str] | None:
     return frozenset(name for bit, name in enumerate(ALERTS) if value >> bit & 1)
 
 
-def parse_progress(data: bytes) -> int | None:
-    """Decode the brewing progress."""
-    return _u16(data)
+def parse_progress(data: bytes) -> float | None:
+    """Decode the brewing progress, sent in tenths of a percent.
+
+    A drink in several steps goes back to 0 at each step. A meaningless 4000 was
+    seen once at the start of a drink.
+    """
+    value = _u16(data)
+    return None if value is None or value > 1000 else value / 10
 
 
 def parse_active_standby(data: bytes) -> bool | None:
@@ -304,6 +310,20 @@ def parse_wifi(data: bytes) -> tuple[str | None, str | None, str | None]:
     address = ".".join(map(str, data[22:26])) if any(data[22:26]) else None
     ssid = data[28:60].split(b"\0", 1)[0].decode("utf-8", "ignore").strip()
     return WIFI_STATES.get(_u16(data, 26)), ssid or None, address
+
+
+def parse_wifi_details(data: bytes) -> dict[str, str]:
+    """Decode the access point and the other network addresses."""
+    if len(data) < 28:
+        return {}
+    addresses = {"dns_1": 6, "dns_2": 10, "gateway": 14, "netmask": 18}
+    return {
+        "bssid": data[:6].hex(":"),
+        **{
+            name: ".".join(map(str, data[start : start + 4]))
+            for name, start in addresses.items()
+        },
+    }
 
 
 def parse_mac(data: bytes) -> str | None:

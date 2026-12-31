@@ -23,6 +23,12 @@ def test_decoders() -> None:
     assert p.parse_capsule_code(bytes(71) + b"\x6d\x00") == 109
 
 
+def test_progress_is_a_percentage() -> None:
+    assert p.parse_progress((906).to_bytes(2, "little")) == 90.6
+    assert p.parse_progress((1000).to_bytes(2, "little")) == 100
+    assert p.parse_progress((4000).to_bytes(2, "little")) is None
+
+
 def test_short_data() -> None:
     for parse in (p.parse_state, p.parse_error, p.parse_alerts, p.parse_progress):
         assert parse(b"") is None
@@ -40,6 +46,10 @@ def test_device_details() -> None:
     assert p.parse_leds(b"\x03\x01\x02\x00") == ("white", "fixed", "blinking_slow")
     wifi = bytes(22) + bytes([192, 0, 2, 10]) + b"\x03\x00" + b"Home".ljust(32, b"\0")
     assert p.parse_wifi(wifi) == ("connected", "Home", "192.0.2.10")
+    details = p.parse_wifi_details(bytes(range(28)))
+    assert details["bssid"] == "00:01:02:03:04:05"
+    assert details["gateway"] == "14.15.16.17"
+    assert p.parse_wifi_details(b"") == {}
     assert p.parse_mac(bytes.fromhex("aabbccddeeff")) == "aa:bb:cc:dd:ee:ff"
     assert p.parse_update(b"\x01") == "available"
     data = bytearray(33)

@@ -27,6 +27,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -91,6 +92,7 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
                     await self._async_identify(device)
         except NeoError as err:
             raise UpdateFailed(f"Could not read the machine: {err}") from err
+        self._async_show_versions(data)
         if data != self.data or data.state in BUSY_STATES:
             self._active_until = time.monotonic() + ACTIVE_FOR
             self._idle_interval = IDLE_INTERVAL
@@ -98,6 +100,17 @@ class NeoCoordinator(DataUpdateCoordinator[NeoData | None]):
             # Still awake after the pause: another machine may need longer.
             self._idle_interval = min(self._idle_interval * 2, MAX_IDLE_INTERVAL)
         return data
+
+    @callback
+    def _async_show_versions(self, data: NeoData) -> None:
+        """Show the firmware version on the device page."""
+        registry = dr.async_get(self.hass)
+        if data.firmware is None:
+            return
+        for device in dr.async_entries_for_config_entry(
+            registry, self.config_entry.entry_id
+        ):
+            registry.async_update_device(device.id, sw_version=data.firmware)
 
     async def _async_identify(self, device: BLEDevice) -> None:
         """Ask once which capsule was just read. This only returns its code."""

@@ -13,7 +13,7 @@ This is the NEO Latte (N2) only. In the official app, the NEO Caffè (N1) has a 
 | `0201` | State, u16 |
 | `0202` | Error, u16 |
 | `0203` | Active alerts, u16 bit field |
-| `0204` | Brewing progress, u16: 0 at the start, 1000 at the end |
+| `0204` | Brewing progress, u16, in tenths of a percent. Goes back to 0 at each step of a drink; a meaningless 4000 was seen once |
 | `0301` | Action request: action id (1 byte), then its parameters |
 | `0302` | Action response, text: starts with `OK`, or `PAR` for a bad parameter. Action 12 returns two 4-digit hexadecimal codes, pod then pouch, `FFFF` when absent or not read yet |
 | `0303` | LED colour, LED mode, connectivity LED, active standby (1 byte each) |

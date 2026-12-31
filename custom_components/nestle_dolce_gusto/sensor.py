@@ -11,7 +11,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import EntityCategory, UnitOfTemperature
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -74,6 +74,8 @@ SENSORS = (
     NeoSensorDescription(
         key="progress",
         translation_key="progress",
+        native_unit_of_measurement=PERCENTAGE,
+        suggested_display_precision=0,
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         value_fn=lambda data: data.progress,
@@ -185,7 +187,12 @@ async def async_setup_entry(
         [
             NeoStateSensor(coordinator, STATE),
             NeoCapsuleSensor(coordinator, CAPSULE),
-            *(NeoSensor(coordinator, description) for description in SENSORS),
+            *(
+                (NeoWifiSensor if description.key == "wifi_state" else NeoSensor)(
+                    coordinator, description
+                )
+                for description in SENSORS
+            ),
         ]
     )
 
@@ -201,6 +208,16 @@ class NeoSensor(NeoEntity, SensorEntity):
         if self.coordinator.data is None:
             return None
         return self.entity_description.value_fn(self.coordinator.data)
+
+
+class NeoWifiSensor(NeoSensor):
+    """Wi-Fi state, with the network details as attributes."""
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return the access point and the other addresses."""
+        data = self.coordinator.data
+        return dict(data.wifi_details) if data else None
 
 
 class NeoStateSensor(NeoSensor):

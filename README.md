@@ -2,7 +2,7 @@
 
 Community integration to follow a Nescafé Dolce Gusto **NEO Latte** coffee machine in Home Assistant over local Bluetooth. No account and no cloud.
 
-> **Early test version (0.4.0).** Pairing and a first reading work in Home Assistant on one NEO Latte. Three commands were tried once: read capsule, identify capsule and start drink. Use it at your own risk.
+> **Early test version (0.4.1).** Pairing and a first reading work in Home Assistant on one NEO Latte. Three commands were tried once: read capsule, identify capsule and start drink. Use it at your own risk.
 
 > **Community project, not an official product.** Nestlé, Nescafé, Dolce Gusto and NEO are registered trademarks that belong to their respective owners. They are used here only to say which machines this integration works with. This project is not affiliated with, sponsored by or endorsed by Nestlé. The Nescafé Dolce Gusto logo belongs to its owner, is used for identification only, and is not covered by the MIT license of this repository.
 
@@ -34,14 +34,14 @@ Both have Wi-Fi and Bluetooth, but the official app talks to them with two diffe
 | Live measurements | Temperatures, flow, pump... Disabled by default, only filled in monitoring mode, never tested |
 | 14 lifetime counters | Drinks, rinses, descalings, errors... |
 | Capsule | **Experimental**, see below |
-| Progress | Disabled by default, unit not verified |
+| Progress | In percent, disabled by default. A drink in several steps goes back to 0 at each step |
 | 11 buttons, 2 switches and 2 numbers | **All disabled by default for safety**, see below |
 
 Several machines can be added; each one gets its own device.
 
 The machine only talks while it is awake. Home Assistant reads it about every 15 seconds after it wakes up and while something changes. After one minute without any change, it leaves the machine alone for almost 6 minutes, because each connection restarts its sleep timer (measured at about 5 minutes on a NEO Latte). A short event, or a drink made during that pause, can therefore show up late. Counters keep their last value while the machine sleeps, and are empty after a Home Assistant restart until the next wake-up.
 
-The entities follow what the machine offers over Bluetooth, nothing is made up. What is left out, and why, is in the [command list](docs/COMMANDS.md).
+The entities follow what the machine offers over Bluetooth, nothing is made up. What is left out, and why, is in the [table of every Bluetooth request](docs/BLUETOOTH.md).
 
 Four actions take parameters, none tested yet: `read_recipe`, `read_log`, `reset_recipe` and `connect_wifi`. The ones that change or remove something stay blocked until *Allow sensitive actions* is turned on in the options of the integration.
 

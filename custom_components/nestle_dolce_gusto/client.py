@@ -183,7 +183,8 @@ async def _read_all(client: BleakClient) -> NeoData:
 
     hmi = await read(p.CHAR_HMI)
     led_color, led_mode, connectivity_led = p.parse_leds(hmi)
-    wifi_state, wifi_ssid, wifi_ip = p.parse_wifi(await read_optional(p.CHAR_WIFI))
+    wifi = await read_optional(p.CHAR_WIFI)
+    wifi_state, wifi_ssid, wifi_ip = p.parse_wifi(wifi)
     return NeoData(
         serial=p.parse_text(await read(p.CHAR_SERIAL)),
         state=p.parse_state(await read(p.CHAR_STATE)),
@@ -199,6 +200,7 @@ async def _read_all(client: BleakClient) -> NeoData:
         wifi_state=wifi_state,
         wifi_ssid=wifi_ssid,
         wifi_ip=wifi_ip,
+        wifi_details=p.parse_wifi_details(wifi),
         wifi_mac=p.parse_mac(await read_optional(p.CHAR_WIFI_MAC)),
         market=p.parse_text(await read_optional(p.CHAR_WIFI_MARKET)),
         clock=p.parse_clock(await read_optional(p.CHAR_CLOCK)),
